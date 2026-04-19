@@ -130,9 +130,9 @@ export const CAMPANHAS: Campanha[] = [
   { mes:"Mar/26",status:"Pausado",plataforma:"Meta Ads",   campanha:"FA - [Conversion] [Juscash] - Rpv",          impressoes:17768, cliques:668, leads:66,  mqls:6,  custo:750.63, cpc:1.12,cpl:11.37, cpMql:125.11,pctMql:9.1},
   { mes:"Mar/26",status:"Ativo",  plataforma:"Meta Ads",   campanha:"FA - [Conversion] [Juscash] - Remarketing",  impressoes:14072, cliques:140, leads:19,  mqls:16, custo:649.2,  cpc:4.64,cpl:34.17, cpMql:40.57,pctMql:84.2 },
   { mes:"Mar/26",status:"Ativo",  plataforma:"Meta Ads",   campanha:"FA - [Orgânico] / WhatsApp",                impressoes:0,     cliques:0,   leads:24,  mqls:11, custo:0,      cpc:0,   cpl:0,     cpMql:0,    pctMql:45.8 },
-  { mes:"Mar/26",status:"Ativo",  plataforma:"Meta Ads",   campanha:"FA - [Engajamento] [Juscash] Instagram",    impressoes:72000, cliques:120, leads:0,   mqls:0,  custo:289.19, cpc:2.41,cpl:0,     cpMql:0,    pctMql:0    },
-  { mes:"Mar/26",status:"Ativo",  plataforma:"Meta Ads",   campanha:"[ENGAJAMENTO] [IG] [VISITANTES]",           impressoes:10500, cliques:250, leads:0,   mqls:0,  custo:85.61,  cpc:0.34,cpl:0,     cpMql:0,    pctMql:0    },
-  { mes:"Mar/26",status:"Ativo",  plataforma:"Meta Ads",   campanha:"FA - [Lead WhatsApp] - Institucional",      impressoes:98000, cliques:850, leads:0,   mqls:0,  custo:1463.36,cpc:1.72,cpl:0,     cpMql:0,    pctMql:0    },
+  { mes:"Mar/26",status:"Ativo",  plataforma:"Meta Ads",   campanha:"FA - [Visitas] [Juscash] Instagram",        impressoes:40484, cliques:837, leads:0,   mqls:0,  custo:300.93,  cpc:0.36,cpl:0,     cpMql:0,    pctMql:0    },
+  { mes:"Mar/26",status:"Ativo",  plataforma:"Meta Ads",   campanha:"[ENGAJAMENTO] [IG] [VISITANTES]",           impressoes:26963, cliques:551, leads:0,   mqls:0,  custo:197.32,  cpc:0.36,cpl:0,     cpMql:0,    pctMql:0    },
+  { mes:"Mar/26",status:"Ativo",  plataforma:"Meta Ads",   campanha:"FA - [Lead WhatsApp] - Institucional",      impressoes:132074,cliques:1210,leads:13,  mqls:10, custo:1339.91,cpc:1.11,cpl:103.07,cpMql:133.99,pctMql:76.9 },
   { mes:"Mar/26",status:"Pausado",plataforma:"Google Ads", campanha:"search-institucional",                      impressoes:0,     cliques:0,   leads:0,   mqls:0,  custo:0,      cpc:0,   cpl:0,     cpMql:0,    pctMql:0    },
 ];
 
@@ -146,8 +146,8 @@ export const CAMP_BY_MES: Record<string, Record<string, { custo: number; leads: 
     "Google Ads": { custo:4246.35,leads:368, mqls:167,cliques:1309, impressoes:12676  },
   },
   "Mar/26": {
-    "Meta Ads":   { custo:8893.53,leads:1121,mqls:358,cliques:9274, impressoes:404477 },
-    "Google Ads": { custo:6747.39,leads:544, mqls:235,cliques:1976, impressoes:26546  },
+    "Meta Ads":   { custo:8893.53,leads:1158,mqls:379,cliques:9274, impressoes:404487 },
+    "Google Ads": { custo:6747.39,leads:531, mqls:225,cliques:1976, impressoes:26546  },
   },
   "Abr/26": {},
 };
