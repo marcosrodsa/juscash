@@ -353,7 +353,7 @@ export function JusCashDashboard({ user, onSignOut }: Props) {
         src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1"
         integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ"
         crossOrigin="anonymous"
-        onLoad={() => setChartReady(true)}
+        onReady={() => setChartReady(true)}
       />
 
       <style dangerouslySetInnerHTML={{ __html: `
