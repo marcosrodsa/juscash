@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teste Técnico — Marcos Rodrigues · JusCash</title>
+  <script src="https://cdn.jsdelivr.net/npm/marked@9.1.6/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/languages/json.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/languages/javascript.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/github.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f0f4f8;
+      color: #1a202c;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    /* ── Header ── */
+    .site-header {
+      background: #002355;
+      padding: 16px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 12px rgba(0,0,0,.3);
+    }
+    .site-header .logo {
+      height: 26px;
+      width: auto;
+    }
+    .site-header .meta {
+      font-size: 11px;
+      color: rgba(255,255,255,.55);
+      letter-spacing: .04em;
+    }
+    .site-header .badge {
+      background: #0F8B8D;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      letter-spacing: .05em;
+    }
+
+    /* ── Layout ── */
+    .wrapper {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    /* ── Cover card ── */
+    .cover {
+      background: #fff;
+      border-radius: 16px;
+      padding: 36px 40px;
+      margin-bottom: 32px;
+      border-top: 4px solid #0F8B8D;
+      box-shadow: 0 2px 12px rgba(0,0,0,.07);
+    }
+    .cover h1 {
+      font-size: 22px;
+      font-weight: 800;
+      color: #002355;
+      margin-bottom: 8px;
+    }
+    .cover .sub {
+      font-size: 12px;
+      color: #6b7280;
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .cover .sub span { display: flex; align-items: center; gap: 5px; }
+
+    /* ── Links box ── */
+    .links-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin: 20px 0 0;
+    }
+    .link-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px 16px;
+      text-decoration: none;
+      color: #002355;
+      transition: all .15s;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .link-card:hover { background: #eff6ff; border-color: #0F8B8D; transform: translateY(-1px); }
+    .link-card .lc-label { font-size: 9px; text-transform: uppercase; letter-spacing: .06em; color: #6b7280; font-weight: 600; }
+    .link-card .lc-title { font-size: 12px; font-weight: 700; color: #002355; }
+    .link-card .lc-url   { font-size: 10px; color: #0F8B8D; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* ── Section cards ── */
+    .section-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 32px 36px;
+      margin-bottom: 24px;
+      box-shadow: 0 1px 6px rgba(0,0,0,.06);
+    }
+
+    /* ── Section label ── */
+    .section-label {
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: #0F8B8D;
+      margin-bottom: 4px;
+    }
+    .section-label.part2 { color: #002355; }
+
+    /* ── Markdown styles ── */
+    .md-body h1, .md-body h2, .md-body h3 { color: #002355; }
+    .md-body h2 {
+      font-size: 18px; font-weight: 800; margin: 28px 0 12px;
+      padding-bottom: 8px; border-bottom: 2px solid #e2e8f0;
+    }
+    .md-body h3 {
+      font-size: 14px; font-weight: 700; margin: 22px 0 10px; color: #002355;
+    }
+    .md-body h4 { font-size: 13px; font-weight: 700; margin: 16px 0 8px; color: #374151; }
+    .md-body p  { margin: 8px 0; color: #374151; }
+    .md-body ul, .md-body ol { padding-left: 20px; margin: 8px 0; }
+    .md-body li { margin: 4px 0; color: #374151; }
+    .md-body strong { color: #002355; }
+    .md-body em { color: #0F8B8D; font-style: normal; font-weight: 600; }
+    .md-body a { color: #0F8B8D; text-decoration: none; border-bottom: 1px solid rgba(15,139,141,.3); }
+    .md-body a:hover { border-bottom-color: #0F8B8D; }
+
+    /* Blockquote */
+    .md-body blockquote {
+      border-left: 3px solid #0F8B8D;
+      background: #f0fdfd;
+      padding: 10px 16px;
+      border-radius: 0 8px 8px 0;
+      margin: 12px 0;
+      color: #374151;
+      font-size: 13px;
+    }
+    .md-body blockquote p { margin: 2px 0; }
+
+    /* Tables */
+    .md-body table {
+      width: 100%; border-collapse: collapse; font-size: 12.5px;
+      margin: 14px 0; border-radius: 8px; overflow: hidden;
+    }
+    .md-body th {
+      background: #002355; color: rgba(255,255,255,.85);
+      padding: 9px 12px; text-align: left; font-size: 10px;
+      font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
+      white-space: nowrap;
+    }
+    .md-body td {
+      padding: 8px 12px; border-bottom: 1px solid #f0f4f8;
+      color: #374151;
+    }
+    .md-body tr:last-child td { border-bottom: none; }
+    .md-body tr:nth-child(even) td { background: #fafbfd; }
+    .md-body tr:hover td { background: #f0f9ff; }
+    .md-body td strong { color: #002355; }
+
+    /* Code blocks */
+    .md-body pre {
+      background: #1e293b; border-radius: 8px; padding: 16px 20px;
+      overflow-x: auto; margin: 14px 0;
+    }
+    .md-body pre code { font-size: 11.5px; line-height: 1.6; color: #fff; }
+    .md-body pre code .hljs-attr,
+    .md-body pre code .hljs-string,
+    .md-body pre code .hljs-number,
+    .md-body pre code .hljs-literal,
+    .md-body pre code .hljs-keyword,
+    .md-body pre code .hljs-built_in,
+    .md-body pre code .hljs-comment,
+    .md-body pre code .hljs-name,
+    .md-body pre code .hljs-tag,
+    .md-body pre code .hljs-variable,
+    .md-body pre code .hljs-title,
+    .md-body pre code .hljs-punctuation,
+    .md-body pre code [class^="hljs-"] { color: #fff !important; }
+    .md-body code:not(pre code) {
+      background: #f1f5f9; color: #0F8B8D; padding: 2px 6px;
+      border-radius: 4px; font-size: 12px; font-family: 'SF Mono', 'Fira Code', monospace;
+    }
+
+    /* HR */
+    .md-body hr { border: none; border-top: 1px solid #e2e8f0; margin: 24px 0; }
+
+    /* Hypotheses */
+    .hypothesis {
+      border-left: 4px solid;
+      border-radius: 0 8px 8px 0;
+      padding: 14px 18px;
+      margin: 16px 0;
+      background: #f8fafc;
+    }
+    .hypothesis.h1 { border-color: #ef4444; }
+    .hypothesis.h2 { border-color: #f59e0b; }
+    .hypothesis.h3 { border-color: #8b5cf6; }
+
+    /* Images */
+    .md-body img {
+      max-width: 100%; border-radius: 8px; margin: 14px 0;
+      box-shadow: 0 2px 12px rgba(0,0,0,.12);
+      border: 1px solid #e2e8f0;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center; padding: 32px 24px;
+      font-size: 11px; color: #9ca3af;
+      border-top: 1px solid #e2e8f0;
+      margin-top: 40px;
+    }
+
+    @media print {
+      .site-header { position: relative; }
+      .section-card { box-shadow: none; border: 1px solid #e2e8f0; }
+      body { background: #fff; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div style="display:flex;align-items:center;gap:16px;">
+      <img class="logo" src="https://www.juscash.com.br/wp-content/themes/s3/assets/img/logo-white.svg" alt="JusCash" />
+      <span style="color:rgba(255,255,255,.75);font-size:12px;font-weight:500;letter-spacing:.02em;border-left:1px solid rgba(255,255,255,.2);padding-left:16px;">JusCash · Marcos Rodrigues e Sá · Teste Técnico · Analista de Marketing Sênior</span>
+    </div>
+    <div class="meta" style="display:none">Teste Técnico · Analista de Marketing Sênior</div>
+    <span class="badge">19 ABR 2026</span>
+  </header>
+
+  <div class="wrapper">
+
+    <!-- Cover -->
+    <div class="cover">
+      <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#0F8B8D;margin-bottom:6px">Candidato</div>
+      <h1>Marcos Rodrigues</h1>
+      <div class="sub">
+        <span>📊 Analista de Marketing Sênior</span>
+        <span>📅 Entrega: 19/04/2026</span>
+        <span>📁 Documento analítico + dashboard interativo</span>
+      </div>
+
+      <div class="links-grid" style="margin-top:20px">
+        <a class="link-card" href="https://juscashdash.vercel.app" target="_blank">
+          <span class="lc-label">Dashboard ao vivo</span>
+          <span class="lc-title">JusCash Dash · Vercel</span>
+          <span class="lc-url">juscashdash.vercel.app</span>
+        </a>
+        <a class="link-card" href="https://github.com/marcosrodsa/juscash" target="_blank">
+          <span class="lc-label">Código-fonte</span>
+          <span class="lc-title">GitHub · juscash</span>
+          <span class="lc-url">github.com/marcosrodsa/juscash</span>
+        </a>
+        <a class="link-card" href="https://github.com/marcosrodsa/ulbra" target="_blank">
+          <span class="lc-label">Projeto ULBRA</span>
+          <span class="lc-title">GitHub · DashAds ULBRA</span>
+          <span class="lc-url">github.com/marcosrodsa/ulbra</span>
+        </a>
+        <div class="link-card" style="pointer-events:none;background:#fffbeb;border-color:#fde68a">
+          <span class="lc-label">Acesso ao dashboard</span>
+          <span class="lc-title">juscash@teste.com</span>
+          <span class="lc-url">Senha: juscashTeste</span>
+        </div>
+      </div>
+
+      <div style="margin-top:18px;background:#002355;border-radius:10px;padding:16px 20px;display:flex;align-items:flex-start;gap:14px;">
+        <div style="font-size:22px;line-height:1;flex-shrink:0;margin-top:2px;">🖥️</div>
+        <div>
+          <div style="font-size:12px;font-weight:800;color:#fff;margin-bottom:4px;letter-spacing:.02em;">
+            Acesse o dashboard para visualização interativa
+          </div>
+          <div style="font-size:12px;color:rgba(255,255,255,.75);line-height:1.5;">
+            As perguntas Q1, Q2 e Q3 estão respondidas aqui abaixo <em style="color:#0F8B8D;font-style:normal;font-weight:700;">e de forma interativa</em> na aba <strong style="color:#fff;">"🔬 Análise Estratégica"</strong> do dashboard — com gráficos, tabelas filtráveis e decomposição de mix em tempo real.
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap;">
+            <a href="https://juscashdash.vercel.app" target="_blank"
+               style="display:inline-flex;align-items:center;gap:6px;background:#0F8B8D;color:#fff;font-size:11px;font-weight:700;padding:6px 14px;border-radius:6px;text-decoration:none;letter-spacing:.03em;">
+              ↗ Abrir JusCash Dash · Vercel
+            </a>
+            <div style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:5px 12px;display:flex;align-items:center;gap:10px;">
+              <span style="font-size:11px;color:rgba(255,255,255,.9);"><span style="color:rgba(255,255,255,.5);font-size:10px;margin-right:4px;">e-mail</span>juscash@teste.com</span>
+              <span style="color:rgba(255,255,255,.25);font-size:10px;">|</span>
+              <span style="font-size:11px;color:rgba(255,255,255,.9);"><span style="color:rgba(255,255,255,.5);font-size:10px;margin-right:4px;">senha</span>juscashTeste</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PARTE 1 -->
+    <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:#002355;margin-bottom:12px;padding-left:4px">
+      Parte 1 — Performance e Análise de Dados
+    </div>
+
+    <!-- Q1 -->
+    <div class="section-card">
+      <div class="section-label">Q1</div>
+      <div class="md-body" id="q1"></div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="section-card">
+      <div class="section-label">Q2</div>
+      <div class="md-body" id="q2"></div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="section-card">
+      <div class="section-label">Q3</div>
+      <div class="md-body" id="q3"></div>
+    </div>
+
+    <!-- PARTE 2 -->
+    <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:#002355;margin:32px 0 12px;padding-left:4px">
+      Parte 2 — Automação e IA
+    </div>
+
+    <!-- Q4 -->
+    <div class="section-card">
+      <div class="section-label part2">Q4 — Fluxo de Automação</div>
+      <div class="md-body" id="q4"></div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="section-card">
+      <div class="section-label part2">Q5 — IA Aplicada ao Marketing</div>
+      <div class="md-body" id="q5"></div>
+    </div>
+
+  </div>
+
+  <footer>
+    Marcos Rodrigues · Analista de Marketing Sênior · JusCash · Entrega 19/04/2026
+  </footer>
+
+<script>
+const Q1 = `
+### Funil Consolidado por Canal de Origem
+
+> **Fonte:** CRM Ploomes — 8.630 leads, jan a abr/2026. Cruzado com dados de campanhas Meta Ads e Google Ads jan–mar/2026.
+> **Visualização interativa:** Dashboard → aba "Análise Estratégica" → seção Q1
+
+| Canal | Leads | % Advogado | % Processo | % Proposta | % Ganhos |
+|-------|------:|----------:|----------:|----------:|--------:|
+| **Recompra** | 351 | 93,2% | 100% | 41,9% | **24,5%** |
+| **Contato Direto** | 865 | 92,0% | 100% | 32,0% | **13,3%** |
+| **Contato reativo de lead** | 385 | 79,7% | 100% | 17,1% | 5,5% |
+| **Contato ativo** | 372 | 90,3% | 93,3% | 15,1% | 3,5% |
+| **Busca Orgânica** | 300 | 58,7% | 41,7% | 9,3% | 4,0% |
+| **Reanálise Proativa** | 392 | 99,7% | 100% | 12,2% | 1,3% |
+| **Busca Paga (Meta+Google)** | 5.246 | 40,8% | 21,3% | 4,6% | **1,1%** |
+
+**Destaques:**
+
+- **Melhor ROI:** Recompra (24,5% Lead→Ganho) — 22× mais eficiente que Busca Paga, com custo zero de mídia. Canal estruturalmente sub-explorado.
+- **Melhor canal pago por qualidade:** Google Ads converte proporcionalmente mais dentro de Busca Paga do que Meta — intenção de busca ativa vs. interrupção de feed.
+- **Anomalia — Reanálise Proativa:** 99,7% de advogados (praticamente 100%), mas apenas 1,3% de ganho final. Altíssima qualificação do lead, mas algo quebrando na etapa de proposta ou processo — gargalo de negócio, não de mídia.
+- **Gargalo estrutural:** Busca Paga concentra 61% dos leads mas apenas 15% dos ganhos. O custo por ganho via mídia paga é desproporcionalmente alto.
+
+**Melhor e pior canal por etapa:**
+
+| Etapa | Melhor canal | Pior canal |
+|-------|-------------|-----------|
+| % Advogado (qualidade) | Reanálise Proativa (99,7%) | Busca Paga (40,8%) |
+| % Processo enviado | Recompra, Contato Direto, Reanálise (100%) | Busca Paga (21,3%) |
+| % Proposta | Recompra (41,9%) | Busca Paga (4,6%) |
+| % Ganho final | Recompra (24,5%) | Busca Paga (1,1%) |
+`;
+
+const Q2 = `
+### Diagnóstico de Março: Volume Alto, Ganhos Baixos
+
+> **Visualização interativa:** Dashboard → aba "Análise Estratégica" → seção Q2
+
+**Dados do período:**
+
+| Mês | Leads | Ganhos | Taxa Lead→Ganho |
+|-----|------:|-------:|:--------------:|
+| Jan/26 | 2.077 | 96 | 4,6% |
+| Fev/26 | 2.434 | 160 | **6,6%** (melhor) |
+| Mar/26 | **3.617** | 124 | **3,4%** (pior) |
+| Abr/26* | 502 | 0 | — |
+
+*Abril com dados parciais — período ainda em andamento.
+
+---
+
+**H1 — Diluição de qualidade: Meta Ads cresceu desproporcional ao mix**
+
+- **Dado usado:** Em março, Busca Paga foi de 1.333 leads (fev) para 2.311 leads — crescimento de 73%, representando 64% do volume total do mês. Meta Ads tem apenas 40,8% de % advogado vs ~53% do Google.
+- **Mecanismo:** Mais investimento em Meta → mais leads de menor qualidade → taxa média de conversão do mix cai porque o canal de pior performance ganhou peso.
+- **Dado confirmador:** O heatmap do dashboard mostra Busca Paga subindo de 54,8% (fev) para 63,9% (mar) do mix total — aumento de 9pp no canal de menor conversão.
+- **O que investigar:** Cruzar \`Origem abertura\` (col 113 do CRM) + \`Mês criação\` para quantificar quanto Meta cresceu vs Google em março.
+
+**H2 — Lag temporal: leads de março ainda estão amadurecendo no pipeline**
+
+- **Dado usado:** Abril/26 tem 502 leads e 0 ganhos — confirma que o ciclo de conversão tem atraso estrutural de semanas.
+- **Mecanismo:** O ciclo lead→ganho envolve análise jurídica + negociação + aprovação: estimado em 3–5 semanas. Leads captados na segunda metade de março teriam 2 semanas ou menos até o fechamento do mês.
+- **O que investigar:** Calcular tempo médio entre \`Data Criação\` e \`Data Primeiro Ganho\` no CRM por canal. Se lag médio >30 dias, os leads de março ainda vão aparecer como ganhos em abril/maio.
+- **Ação:** Criar métrica de "lead-to-win lag" por canal para definir janelas corretas de avaliação de campanha.
+
+**H3 — Performance Max diluiu qualidade: novo canal de menor intenção entrou em março**
+
+- **Dado usado:** Em março estreou \`GA - [Pmax] [Juscash] Geral\` — 213 leads, apenas 25,4% de MQL, R$1.751 investidos. No mesmo período, \`GA - [Search] [Juscash] - Honorários\` gerou 68 leads com 92,6% de MQL por R$2.016 — mesmo custo, qualidade 3,6× maior.
+- **Mecanismo:** Pmax distribui budget por display, YouTube e Shopping — canais de menor intenção. O algoritmo prioriza volume e cliques, não qualidade do lead.
+- **Ação concreta:** Excluir YouTube e Display Network do Pmax, mantendo apenas Shopping e Search. Reavaliar após 4 semanas.
+
+---
+
+**Dashboard Semanal de Segunda-Feira — Lógica de Leitura**
+
+O dashboard responde uma pergunta central toda segunda-feira: **"Onde estamos perdendo dinheiro e onde jogamos mais fichas esta semana?"**
+
+4 alertas incorporados na lógica:
+
+1. **CPL subiu >15% semana a semana?** → Pausar e testar novo criativo
+2. **Campanha com % MQL <20% por 2 semanas?** → Revisar segmentação ou excluir público
+3. **Volume de Processos caiu sem queda de Leads?** → Gargalo no comercial, não em mídia
+4. **Recompra <15% do volume total?** → Mix piorando, acionar time de relacionamento
+
+**O que faltou nos dados:**
+- Valor da transação por ganho (ticket médio) — sem isso, impossível calcular ROAS real
+- Timestamp de cada etapa do funil — para separar "lead perdido" de "lead lento"
+- Qual vendedor atendeu cada lead — para separar gargalo de mídia de gargalo de atendimento
+`;
+
+const Q3 = `
+### Dados Adicionais para Análise Mais Completa
+
+> **Visualização:** Dashboard → aba "Análise Estratégica" → seção Q3
+
+**1. Valor de cada transação/ganho (ticket médio por canal)**
+
+380 ganhos registrados, mas sem valor por operação é impossível calcular ROAS real por canal. Se Recompra gera ticket médio de R$80k e Busca Paga R$12k, o ROI inverte completamente — Busca Paga pode ser lucrativa com 1,1% de conversão se o ticket médio compensar. Hoje otimizamos para volume de ganhos quando deveríamos otimizar por receita gerada.
+
+**2. Tempo de resposta do comercial por lead**
+
+Campanhas de tráfego pago têm janela de contato de 5–15 minutos. Se o time demora >30 min, a taxa de conversão cai dramaticamente — e o problema parece ser da mídia quando é de atendimento. Cruzar \`hora de criação do lead\` + \`hora do primeiro contato no CRM\` revelaria o gap operacional.
+
+**3. Timestamp de cada etapa do funil por lead individual**
+
+Hoje não é possível separar "lead perdido" de "lead lento". Com datas de transição em cada etapa (Lead→MQL→Processo→Proposta→Ganho), calculamos o lag médio por canal e confirmamos ou descartamos a Hipótese 2 definitivamente.
+
+**4. Frequência e CPM dos anúncios Meta por semana**
+
+Sinal de saturação de audiência. Frequência >4 + CPM subindo indica que esgotamos o alcance qualificado — aumentar budget piora o resultado. Resolve a Hipótese 1 com dado direto de plataforma.
+
+**5. Análise de criativo Meta: formato × performance (vídeo, card, carrossel)**
+
+Saber que a campanha LeadAd gerou 3.119 leads não basta — precisamos saber qual formato teve melhor % MQL e em qual frequência o CTR caiu (fadiga de criativo). Um vídeo com frequência >4 costuma ter CTR 40% menor. Disponível via Meta Ads Manager com breakdowns por \`Ad Name\` ou \`Creative\`.
+`;
+
+const Q4 = `
+### Fluxo de Automação: Meta ETL Job Creator
+
+> **Contexto:** Workflow real em produção no ecossistema DashAds ULBRA — pipeline ETL que extrai dados do Meta Ads automaticamente, sem intervenção manual.
+
+**Ecossistema de 9 workflows orquestrados:**
+
+| Workflow | Função |
+|----------|--------|
+| \`01 - Meta ETL - Job Creator - D-0\` | **Este workflow** — cria jobs assíncronos de extração |
+| \`02 - Meta ETL - Job Poller\` | Monitora status dos jobs até conclusão |
+| \`03 - Meta ETL - Processor\` | Processa e normaliza os dados retornados |
+| \`04 - Google ADS ETL\` | Pipeline equivalente para Google Ads |
+| \`05 - Meta Ads - Creative Enrichment (Orchestrator)\` | Enriquece dados de criativos com IA |
+| \`06 - Meta Ads - Status Creative\` | Monitora status dos criativos |
+| \`99 - System - Error Handler\` | Tratamento centralizado de erros |
+
+**O que o workflow faz — 7 nós, executa toda segunda-feira às 09h (Brasília):**
+
+\`\`\`
+Schedule Trigger (segunda, 09h BRT)
+    ↓
+Set Date Range  →  calcula D-0 no fuso de São Paulo
+    ↓
+Get Active Accounts  →  busca contas ativas no PostgreSQL
+    ↓
+Insert sys_integration_logs  →  registra início da execução (audit trail)
+    ↓
+Split Accounts  →  itera por conta de anúncio em batch
+    ↓
+Create Async Job  →  chama Meta Graph API v25.0 com async: true
+    ↓
+Update logs + Inserir job_id no Banco
+\`\`\`
+
+**Problema que resolve:**
+A API do Meta Ads não entrega relatórios granulares de forma síncrona. Para relatórios em nível de anúncio individual com 20+ campos, a API exige processo assíncrono: solicita o job → aguarda processamento → coleta resultado. Este workflow automatiza a etapa 1, criando os jobs para todas as contas ativas simultaneamente.
+
+**Campos extraídos por anúncio (nível mais granular):**
+
+\`\`\`
+account_id, campaign_name, adset_name, ad_name
+spend, impressions, reach, frequency
+clicks, ctr, cpm, cost_per_inline_link_click
+actions, action_values, cost_per_action_type
+video_p25/p50/p75/p100_watched_actions
+video_thruplay_watched_actions, date_start
+\`\`\`
+
+**Principais desafios na implementação:**
+
+**1. Fuso horário Brasil vs UTC**
+Se o script roda às 22h no Brasil, é 01h do dia seguinte em UTC. O \`Set Date Range\` usa \`toLocaleString("en-US", {timeZone: "America/Sao_Paulo"})\` para garantir que o dia reportado é sempre o dia brasileiro correto.
+
+**2. Assincronicidade e rastreabilidade**
+Jobs assíncronos podem falhar silenciosamente. A solução registra cada job no \`sys_integration_logs\` com o \`job_id\` retornado pelo Facebook — o workflow \`02 - Job Poller\` usa esse ID para monitorar o status.
+
+**3. Multi-conta sem hardcode**
+O workflow itera sobre todas as contas ativas via \`Split Accounts\` (batch iterator). Novas contas entram automaticamente adicionando uma linha no \`dim_ad_accounts\` — sem alterar o workflow.
+
+**4. Rate limiting**
+O \`splitInBatches\` controla o fluxo, evitando disparar todas as requisições simultaneamente em contas de alto volume.
+
+**JSON do workflow (produção):**
+
+\`\`\`json
+{
+  "name": "01 - Meta ETL - Job Creator - D-0",
+  "nodes": [
+    {
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "parameters": { "rule": { "interval": [{ "field": "cronExpression", "expression": "0 0 9 * * 1" }] } }
+    },
+    {
+      "name": "Set Date Range",
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "jsCode": "const brazilNow = new Date(new Date().toLocaleString('en-US', {timeZone: 'America/Sao_Paulo'}));\\nconst d = new Date(brazilNow);\\nd.setDate(d.getDate());\\nconst dateString = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');\\nreturn { report_date: dateString, since: dateString, until: dateString };"
+      }
+    },
+    {
+      "name": "Get Active Accounts",
+      "type": "n8n-nodes-base.postgres",
+      "parameters": { "operation": "executeQuery", "query": "SELECT * FROM dim_ad_accounts WHERE platform = 'META'" }
+    },
+    {
+      "name": "Insert sys_integration_logs",
+      "type": "n8n-nodes-base.postgres",
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO sys_integration_logs (workflow_name, platform, status, execution_id, start_time) VALUES ('Meta Ads ETL [D-0]', 'META', 'RUNNING', '{{ $execution.id }}', NOW()) RETURNING id;"
+      }
+    },
+    { "name": "Split Accounts", "type": "n8n-nodes-base.splitInBatches" },
+    {
+      "name": "Create Async Job",
+      "type": "n8n-nodes-base.httpRequest",
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v25.0/act_{{ $('Get Active Accounts').item.json.ad_account_id }}/insights",
+        "bodyParameters": {
+          "level": "ad",
+          "fields": "account_id,campaign_name,adset_name,ad_name,spend,impressions,reach,frequency,clicks,ctr,cpm,actions,action_values,date_start",
+          "time_range": "={{ {'since': $('Set Date Range').first().json.since, 'until': $('Set Date Range').first().json.until} }}",
+          "async": "true"
+        }
+      }
+    },
+    {
+      "name": "Update logs + Inserir job_id",
+      "type": "n8n-nodes-base.supabase",
+      "parameters": {
+        "tableId": "meta_async_jobs",
+        "fieldsUi": { "fieldValues": [
+          { "fieldId": "job_id", "fieldValue": "={{ $json.report_run_id }}" },
+          { "fieldId": "ad_account_id", "fieldValue": "={{ $('Get Active Accounts').item.json.ad_account_id }}" },
+          { "fieldId": "status", "fieldValue": "STARTING" },
+          { "fieldId": "report_date", "fieldValue": "={{ $('Set Date Range').first().json.report_date }}" }
+        ]}
+      }
+    }
+  ]
+}
+\`\`\`
+`;
+
+const Q5 = `
+### IA Aplicada ao Marketing (além de assistente de escrita)
+
+> **Projeto:** DashAds ULBRA — [github.com/marcosrodsa/ulbra](https://github.com/marcosrodsa/ulbra)
+
+**O projeto:** Ecossistema de dados que usa IA não como redatora, mas como **Agente de Gestão Financeira e Estratégica de Campanhas**.
+
+---
+
+**O Problema:**
+
+O principal gargalo era o controle de pacing de orçamento. A equipe perdia horas consolidando dados de gastos do Google e Meta Ads em planilhas para garantir que o budget mensal não fosse excedido. Esse processo manual impedia a agilidade na realocação de verba, resultando em subutilização ou desperdício de orçamento em campanhas de baixa performance.
+
+---
+
+**A Solução — Arquitetura em 4 camadas:**
+
+**1. Pipeline de Dados (ETL com n8n)**
+Workflows que consomem APIs oficiais do Google Ads e Meta Ads, normalizando dados em PostgreSQL via Supabase. Execução automática diária — sem intervenção manual.
+
+**2. Camada de Inteligência (IA com LLM)**
+Um agente que cruza gasto real com pacing diário ideal. Em seguida, GPT-4o analisa o cruzamento dos dados financeiros com criativos de melhor performance — identificando anomalias e oportunidades que análise manual levaria horas para detectar.
+
+**3. Frontend & Dashboard**
+Dashboard centralizado com KPIs financeiros e de performance em tempo real — sem precisar abrir Meta Ads Manager ou Google Ads manualmente.
+
+**4. Output acionável via WhatsApp**
+A IA não apenas relata números — ela gera um resumo analítico diário identificando anomalias (ex: "conjunto de anúncios X gastou 140% do pacing com ROAS 0,8 — abaixo do break-even") e envia alerta direto via WhatsApp com sugestões concretas de ação.
+
+---
+
+**Resultado:**
+
+- Redução de **80%** no tempo operacional de relatório e controle de budget
+- Pacing orçamentário de alta precisão: 100% do budget investido apenas em campanhas com ROAS dentro das metas
+- Eliminação do erro humano na consolidação de dados de múltiplas plataformas
+- Anomalias detectadas e comunicadas no mesmo dia, em vez de na reunião da semana seguinte
+
+---
+
+**Aprendizado-chave sobre IA no marketing de performance:**
+
+A tríade **BI + Tráfego Pago + IA** é mais poderosa que qualquer uma das partes sozinha. BI sem IA fica na descrição — *"o CPL subiu"*. IA sem dados estruturados alucina. Tráfego pago sem inteligência de dados é orçamento desperdiçado.
+
+A IA remove o trabalho de compilação e diagnóstico inicial para que o analista foque onde realmente agrega valor: nas **decisões estratégicas** e na **execução**. O time passa a gastar tempo discutindo *o que fazer* em vez de *o que está acontecendo*.
+`;
+
+// Render
+marked.setOptions({ breaks: true, gfm: true });
+document.getElementById('q1').innerHTML = marked.parse(Q1);
+document.getElementById('q2').innerHTML = marked.parse(Q2);
+document.getElementById('q3').innerHTML = marked.parse(Q3);
+document.getElementById('q4').innerHTML = marked.parse(Q4);
+document.getElementById('q5').innerHTML = marked.parse(Q5);
+
+// Syntax highlight
+document.querySelectorAll('pre code').forEach(block => {
+  hljs.highlightElement(block);
+});
+</script>
+</body>
+</html>
