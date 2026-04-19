@@ -32,29 +32,33 @@ export const CANAIS_CRM: CanalCRM[] = [
   { nome:"Contato ativo",            leads:372,  pctAdvogado:90.3, pctProcesso:93.3, pctProposta:15.1, pctGanho:3.49 },
   { nome:"Busca Orgânica",           leads:300,  pctAdvogado:58.7, pctProcesso:41.7, pctProposta:9.3,  pctGanho:4.00 },
   { nome:"Reanálise Proativa",       leads:392,  pctAdvogado:99.7, pctProcesso:100,  pctProposta:12.2, pctGanho:1.28 },
+  { nome:"Outros",                   leads:719,  pctAdvogado:78.5, pctProcesso:84.7, pctProposta:31.1, pctGanho:9.87 },
 ];
 
 export const ORIGENS_AGG: Record<string, Origem[]> = {
   "all|all": [
     { nome:"Busca Paga",             leads:5246,mqls:2142,processos:1119,propostas:239,ganhos:57  },
     { nome:"Contato Direto",         leads:865, mqls:796, processos:865, propostas:277,ganhos:115 },
-    { nome:"Recompra",               leads:351, mqls:327, processos:351, propostas:147,ganhos:86  },
+    { nome:"Outros",                 leads:719, mqls:565, processos:479, propostas:149,ganhos:71  },
+    { nome:"Reanálise Proativa",     leads:392, mqls:391, processos:392, propostas:48, ganhos:5   },
     { nome:"Contato reativo de lead",leads:385, mqls:307, processos:385, propostas:66, ganhos:21  },
     { nome:"Contato ativo",          leads:372, mqls:336, processos:347, propostas:56, ganhos:13  },
+    { nome:"Recompra",               leads:351, mqls:327, processos:351, propostas:147,ganhos:86  },
     { nome:"Busca Orgânica",         leads:300, mqls:176, processos:125, propostas:28, ganhos:12  },
-    { nome:"Reanálise Proativa",     leads:392, mqls:391, processos:392, propostas:48, ganhos:5   },
   ],
   "Jan/26|all": [
     { nome:"Busca Paga",             leads:1188,mqls:602,processos:368,propostas:87,ganhos:29 },
     { nome:"Contato reativo de lead",leads:302, mqls:225,processos:302,propostas:47,ganhos:14 },
-    { nome:"Recompra",               leads:95,  mqls:95, processos:95, propostas:38,ganhos:22 },
+    { nome:"Outros",                 leads:167, mqls:138,processos:133,propostas:37,ganhos:18 },
     { nome:"Reanálise Proativa",     leads:133, mqls:133,processos:133,propostas:19,ganhos:2  },
     { nome:"Contato ativo",          leads:127, mqls:125,processos:119,propostas:18,ganhos:5  },
+    { nome:"Recompra",               leads:95,  mqls:95, processos:95, propostas:38,ganhos:22 },
     { nome:"Busca Orgânica",         leads:65,  mqls:37, processos:31, propostas:11,ganhos:6  },
   ],
   "Fev/26|all": [
     { nome:"Busca Paga",             leads:1333,mqls:597,processos:331,propostas:65,ganhos:15 },
     { nome:"Contato Direto",         leads:367, mqls:343,processos:367,propostas:133,ganhos:83},
+    { nome:"Outros",                 leads:213, mqls:168,processos:129,propostas:40,ganhos:22 },
     { nome:"Reanálise Proativa",     leads:166, mqls:165,processos:166,propostas:25,ganhos:3  },
     { nome:"Busca Orgânica",         leads:105, mqls:62, processos:28, propostas:5, ganhos:2  },
     { nome:"Contato ativo",          leads:91,  mqls:61, processos:84, propostas:12,ganhos:4  },
@@ -64,6 +68,7 @@ export const ORIGENS_AGG: Record<string, Origem[]> = {
   "Mar/26|all": [
     { nome:"Busca Paga",             leads:2311,mqls:798,processos:379,propostas:86,ganhos:13 },
     { nome:"Contato Direto",         leads:481, mqls:436,processos:481,propostas:144,ganhos:32},
+    { nome:"Outros",                 leads:311, mqls:241,processos:208,propostas:71,ganhos:31 },
     { nome:"Recompra",               leads:153, mqls:136,processos:153,propostas:70,ganhos:40 },
     { nome:"Contato ativo",          leads:148, mqls:145,processos:141,propostas:26,ganhos:4  },
     { nome:"Busca Orgânica",         leads:117, mqls:70, processos:59, propostas:12,ganhos:4  },
@@ -72,6 +77,7 @@ export const ORIGENS_AGG: Record<string, Origem[]> = {
   ],
   "Abr/26|all": [
     { nome:"Busca Paga",             leads:414,mqls:145,processos:41,propostas:1,ganhos:0 },
+    { nome:"Outros",                 leads:28, mqls:18, processos:9, propostas:1, ganhos:0 },
     { nome:"Recompra",               leads:24, mqls:17, processos:24,propostas:5,ganhos:0 },
     { nome:"Contato Direto",         leads:17, mqls:17, processos:17,propostas:0,ganhos:0 },
     { nome:"Busca Orgânica",         leads:13, mqls:7,  processos:7, propostas:0,ganhos:0 },
