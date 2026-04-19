@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  JusCash Hero Flow Animation — Layered SVG
+  Concept: "Flow of Financial Intelligence"
+  
+  LAYER STRUCTURE (bottom → top):
+    1. layer-background    — Large soft blurred shapes (depth: 0.02)
+    2. flow-secondary      — Supporting wave lines (depth: 0.04)
+    3. flow-main           — Primary visual path (depth: 0.06)
+    4. shapes-mid          — Circles, organic forms (depth: 0.08)
+    5. shapes-foreground   — Hexagons, accents, particles (depth: 0.12)
+  
+  ANIMATION INTENTS:
+    - flow-main-path / flow-main-glow: Trim path draw-in + shimmer
+    - flow-secondary-*: Trim path draw-in (staggered)
+    - shape-bg-*: Scale breathing (slow pulse)
+    - shape-mid-*: Drift / float / twinkle
+    - shape-fg-*: Rotate, float, particle motion
+  
+  COLORS:
+    Navy:     #002355
+    Teal:     #0F8B8D / #17B5B7 / #0ADFDF
+    Dark Gray: #111827
+    Gold:     #C9A260 / #E0C88A
+  
+  COMPOSITION: Left 60% rich → Right 40% empty (UI space)
+-->
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1920" height="1080"
+     viewBox="0 0 1400 900"
+     preserveAspectRatio="xMidYMid slice">
+
+  <defs>
+    <!-- ═══ GRADIENTS ═══ -->
+    <linearGradient id="flowMainGrad" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#0F8B8D" stop-opacity="0"/>
+      <stop offset="15%" stop-color="#0F8B8D" stop-opacity="0.8"/>
+      <stop offset="50%" stop-color="#17B5B7" stop-opacity="1"/>
+      <stop offset="85%" stop-color="#0F8B8D" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#002355" stop-opacity="0"/>
+    </linearGradient>
+
+    <linearGradient id="flowSecondaryGrad" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#002355" stop-opacity="0"/>
+      <stop offset="20%" stop-color="#002355" stop-opacity="0.4"/>
+      <stop offset="50%" stop-color="#0F8B8D" stop-opacity="0.5"/>
+      <stop offset="80%" stop-color="#002355" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#002355" stop-opacity="0"/>
+    </linearGradient>
+
+    <linearGradient id="flowTertiaryGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#C9A260" stop-opacity="0"/>
+      <stop offset="30%" stop-color="#C9A260" stop-opacity="0.25"/>
+      <stop offset="70%" stop-color="#E0C88A" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#C9A260" stop-opacity="0"/>
+    </linearGradient>
+
+    <radialGradient id="glowTeal" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0ADFDF" stop-opacity="0.3"/>
+      <stop offset="50%" stop-color="#0F8B8D" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#0F8B8D" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="glowNavy" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#002355" stop-opacity="0.2"/>
+      <stop offset="60%" stop-color="#002355" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#002355" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="glowGold" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#C9A260" stop-opacity="0.15"/>
+      <stop offset="70%" stop-color="#C9A260" stop-opacity="0.03"/>
+      <stop offset="100%" stop-color="#C9A260" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="40%" stop-color="#F8FAFB"/>
+      <stop offset="100%" stop-color="#F0F5F7"/>
+    </linearGradient>
+
+    <!-- ═══ FILTERS ═══ -->
+    <filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="20" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+
+    <filter id="heavyBlur" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="40"/>
+    </filter>
+
+    <filter id="mediumBlur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="12"/>
+    </filter>
+
+    <filter id="lightGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="6"/>
+    </filter>
+  </defs>
+
+  <!-- ═════════════════════════════════════════════════
+       LAYER 0: Background
+  ═════════════════════════════════════════════════ -->
+  <rect width="1400" height="900" fill="url(#bgGrad)"/>
+
+
+  <!-- ═════════════════════════════════════════════════
+       LAYER 1: Background Shapes (large, blurred, low opacity)
+       AE: Scale breathing, slow drift
+       GSAP: parallax depth 0.02
+  ═════════════════════════════════════════════════ -->
+  <g id="layer-background" class="layer-background" data-parallax-depth="0.02" data-ae-intent="scale-breathing">
+
+    <!-- Giant teal orb — top left -->
+    <ellipse id="shape-bg-1" class="shape-bg shape-bg-1"
+      cx="220" cy="200" rx="280" ry="260"
+      fill="url(#glowTeal)" filter="url(#heavyBlur)" opacity="0.5"/>
+
+    <!-- Navy orb — center-bottom -->
+    <ellipse id="shape-bg-2" class="shape-bg shape-bg-2"
+      cx="600" cy="650" rx="320" ry="280"
+      fill="url(#glowNavy)" filter="url(#heavyBlur)" opacity="0.4"/>
+
+    <!-- Gold accent orb — mid-left -->
+    <ellipse id="shape-bg-3" class="shape-bg shape-bg-3"
+      cx="350" cy="420" rx="180" ry="160"
+      fill="url(#glowGold)" filter="url(#heavyBlur)" opacity="0.35"/>
+
+    <!-- Soft teal wash — right-center fade -->
+    <ellipse id="shape-bg-4" class="shape-bg shape-bg-4"
+      cx="900" cy="300" rx="350" ry="300"
+      fill="url(#glowTeal)" filter="url(#heavyBlur)" opacity="0.15"/>
+  </g>
+
+
+  <!-- ═════════════════════════════════════════════════
+       LAYER 2: Secondary Flow Lines
+       AE: Trim path animation (staggered 0.6s/0.8s/1s)
+       GSAP: parallax depth 0.04
+  ═════════════════════════════════════════════════ -->
+  <g id="flow-secondary" class="flow-secondary" data-parallax-depth="0.04" data-ae-intent="trim-path">
+
+    <!-- Upper secondary wave -->
+    <path id="flow-secondary-1" class="flow-secondary-path flow-secondary-1"
+      d="M -30 350 C 100 300, 220 280, 340 310 S 480 380, 600 340 S 740 260, 880 290 S 1020 360, 1160 310 S 1300 240, 1460 280"
+      stroke="url(#flowSecondaryGrad)" stroke-width="1.5" fill="none"
+      stroke-linecap="round" opacity="0.55"/>
+
+    <!-- Lower secondary wave -->
+    <path id="flow-secondary-2" class="flow-secondary-path flow-secondary-2"
+      d="M -40 560 C 100 520, 240 500, 370 530 S 510 600, 640 550 S 780 470, 920 500 S 1060 560, 1200 510 S 1340 440, 1500 470"
+      stroke="url(#flowSecondaryGrad)" stroke-width="1.2" fill="none"
+      stroke-linecap="round" opacity="0.4"/>
+
+    <!-- Gold accent flow -->
+    <path id="flow-secondary-3" class="flow-secondary-path flow-secondary-3"
+      d="M -20 430 C 140 400, 280 370, 400 395 S 540 440, 680 410 S 820 360, 960 385 S 1100 430, 1240 395 S 1380 340, 1520 370"
+      stroke="url(#flowTertiaryGrad)" stroke-width="1" fill="none"
+      stroke-linecap="round" opacity="0.5"/>
+  </g>
+
+
+  <!-- ═════════════════════════════════════════════════
+       LAYER 3: Main Flow Line (primary visual path)
+       AE: Trim path draw-in (3s) + shimmer loop
+       GSAP: parallax depth 0.06
+  ═════════════════════════════════════════════════ -->
+  <g id="flow-main" class="flow-main" data-parallax-depth="0.06" data-ae-intent="trim-path-primary">
+
+    <!-- Primary S-curve -->
+    <path id="flow-main-path" class="flow-main-path"
+      d="M -50 480 C 120 420, 250 340, 380 360 S 520 460, 650 400 S 800 280, 950 320 S 1100 420, 1250 360 S 1400 280, 1520 320"
+      stroke="url(#flowMainGrad)" stroke-width="2.5" fill="none"
+      stroke-linecap="round" opacity="0.85"/>
+
+    <!-- Glow trail -->
+    <path id="flow-main-glow" class="flow-main-glow"
+      d="M -50 480 C 120 420, 250 340, 380 360 S 520 460, 650 400 S 800 280, 950 320 S 1100 420, 1250 360 S 1400 280, 1520 320"
+      stroke="#0ADFDF" stroke-width="6" fill="none"
+      stroke-linecap="round" filter="url(#lightGlow)" opacity="0.25"/>
+  </g>
+
+
+  <!-- ═════════════════════════════════════════════════
+       LAYER 4: Mid-level shapes
+       AE: Drift, ring pulse, organic morph
+       GSAP: parallax depth 0.08
+  ═════════════════════════════════════════════════ -->
+  <g id="shapes-mid" class="shapes-mid" data-parallax-depth="0.08" data-ae-intent="drift-float">
+
+    <!-- Teal double ring -->
+    <circle id="shape-mid-ring-1" class="shape-mid shape-mid-ring-1"
+      cx="180" cy="380" r="65" fill="none" stroke="#0F8B8D" stroke-width="1" opacity="0.2"/>
+    <circle id="shape-mid-ring-1-inner" class="shape-mid shape-mid-ring-1-inner"
+      cx="180" cy="380" r="45" fill="none" stroke="#0F8B8D" stroke-width="0.5" opacity="0.12"/>
+
+    <!-- Navy ring -->
+    <circle id="shape-mid-ring-2" class="shape-mid shape-mid-ring-2"
+      cx="420" cy="260" r="40" fill="none" stroke="#002355" stroke-width="1" opacity="0.18"/>
+
+    <!-- Soft filled circle -->
+    <circle id="shape-mid-fill-1" class="shape-mid shape-mid-fill-1"
+      cx="300" cy="520" r="30" fill="#0F8B8D" opacity="0.06" filter="url(#mediumBlur)"/>
+
+    <!-- Organic blob -->
+    <ellipse id="shape-mid-organic-1" class="shape-mid shape-mid-organic-1"
+      cx="550" cy="300" rx="50" ry="35" fill="#0F8B8D" opacity="0.05"
+      filter="url(#mediumBlur)" transform="rotate(-15 550 300)"/>
+
+    <!-- Gold dot cluster -->
+    <circle id="shape-mid-gold-1" class="shape-mid shape-mid-gold-1"
+      cx="140" cy="200" r="6" fill="#C9A260" opacity="0.2"/>
+    <circle id="shape-mid-gold-2" class="shape-mid shape-mid-gold-2"
+      cx="160" cy="220" r="4" fill="#C9A260" opacity="0.15"/>
+    <circle id="shape-mid-gold-3" class="shape-mid shape-mid-gold-3"
+      cx="125" cy="230" r="3" fill="#C9A260" opacity="0.12"/>
+
+    <!-- Navy cluster -->
+    <circle id="shape-mid-navy-cluster-1" class="shape-mid shape-mid-navy-cluster-1"
+      cx="80" cy="580" r="28" fill="none" stroke="#002355" stroke-width="0.8" opacity="0.15"/>
+    <circle id="shape-mid-navy-cluster-2" class="shape-mid shape-mid-navy-cluster-2"
+      cx="120" cy="620" r="18" fill="none" stroke="#002355" stroke-width="0.6" opacity="0.1"/>
+
+    <!-- Data point dots -->
+    <circle id="shape-mid-dot-0" class="shape-mid shape-mid-dot" cx="250" cy="370" r="2.5" fill="#0F8B8D" opacity="0.2"/>
+    <circle id="shape-mid-dot-1" class="shape-mid shape-mid-dot" cx="370" cy="440" r="2" fill="#0F8B8D" opacity="0.2"/>
+    <circle id="shape-mid-dot-2" class="shape-mid shape-mid-dot" cx="490" cy="350" r="3" fill="#0F8B8D" opacity="0.2"/>
+    <circle id="shape-mid-dot-3" class="shape-mid shape-mid-dot" cx="620" cy="470" r="2" fill="#0F8B8D" opacity="0.2"/>
+    <circle id="shape-mid-dot-4" class="shape-mid shape-mid-dot" cx="310" cy="290" r="1.8" fill="#0F8B8D" opacity="0.2"/>
+    <circle id="shape-mid-dot-5" class="shape-mid shape-mid-dot" cx="440" cy="540" r="2.2" fill="#0F8B8D" opacity="0.2"/>
+  </g>
+
+
+  <!-- ═════════════════════════════════════════════════
+       LAYER 5: Foreground Elements (hexagons, accents, particles)
+       AE: Rotate, particle float, chart draw-in
+       GSAP: parallax depth 0.12
+  ═════════════════════════════════════════════════ -->
+  <g id="shapes-foreground" class="shapes-foreground" data-parallax-depth="0.12" data-ae-intent="rotate-float-particles">
+
+    <!-- Hexagon cluster -->
+    <polygon id="shape-fg-hex-1" class="shape-fg shape-fg-hex-1"
+      points="130,460 147,449 164,460 164,482 147,493 130,482"
+      fill="none" stroke="#0F8B8D" stroke-width="0.8" opacity="0.2"/>
+
+    <polygon id="shape-fg-hex-2" class="shape-fg shape-fg-hex-2"
+      points="175,490 188,482 201,490 201,506 188,514 175,506"
+      fill="none" stroke="#17B5B7" stroke-width="0.5" opacity="0.15"/>
+
+    <!-- Diamond accent -->
+    <rect id="shape-fg-diamond-1" class="shape-fg shape-fg-diamond-1"
+      x="340" y="200" width="14" height="14"
+      fill="none" stroke="#C9A260" stroke-width="0.7" opacity="0.2"
+      transform="rotate(45 347 207)"/>
+
+    <!-- Plus signs -->
+    <g id="shape-fg-plus-1" class="shape-fg shape-fg-plus-1" opacity="0.15" transform="translate(480, 250)">
+      <line x1="-5" y1="0" x2="5" y2="0" stroke="#0F8B8D" stroke-width="0.8"/>
+      <line x1="0" y1="-5" x2="0" y2="5" stroke="#0F8B8D" stroke-width="0.8"/>
+    </g>
+    <g id="shape-fg-plus-2" class="shape-fg shape-fg-plus-2" opacity="0.12" transform="translate(220, 320)">
+      <line x1="-4" y1="0" x2="4" y2="0" stroke="#002355" stroke-width="0.6"/>
+      <line x1="0" y1="-4" x2="0" y2="4" stroke="#002355" stroke-width="0.6"/>
+    </g>
+
+    <!-- Micro particles -->
+    <circle id="shape-fg-particle-0" class="shape-fg shape-fg-particle" cx="100" cy="350" r="1.5" fill="#0F8B8D" opacity="0.25"/>
+    <circle id="shape-fg-particle-1" class="shape-fg shape-fg-particle" cx="290" cy="420" r="1" fill="#C9A260" opacity="0.25"/>
+    <circle id="shape-fg-particle-2" class="shape-fg shape-fg-particle" cx="460" cy="340" r="1.2" fill="#0F8B8D" opacity="0.25"/>
+    <circle id="shape-fg-particle-3" class="shape-fg shape-fg-particle" cx="190" cy="550" r="1.3" fill="#002355" opacity="0.25"/>
+    <circle id="shape-fg-particle-4" class="shape-fg shape-fg-particle" cx="380" cy="500" r="1" fill="#0F8B8D" opacity="0.25"/>
+    <circle id="shape-fg-particle-5" class="shape-fg shape-fg-particle" cx="520" cy="440" r="1.5" fill="#C9A260" opacity="0.25"/>
+    <circle id="shape-fg-particle-6" class="shape-fg shape-fg-particle" cx="60" cy="430" r="1" fill="#0F8B8D" opacity="0.25"/>
+    <circle id="shape-fg-particle-7" class="shape-fg shape-fg-particle" cx="440" cy="280" r="0.8" fill="#17B5B7" opacity="0.25"/>
+
+    <!-- Arc decorative -->
+    <path id="shape-fg-arc-1" class="shape-fg shape-fg-arc-1"
+      d="M 350 580 A 40 40 0 0 1 390 560"
+      stroke="#0F8B8D" stroke-width="0.8" fill="none" opacity="0.18" stroke-linecap="round"/>
+
+    <!-- Mini chart motif -->
+    <polyline id="shape-fg-chart" class="shape-fg shape-fg-chart"
+      points="60,640 85,620 110,630 135,600 160,610 185,590"
+      fill="none" stroke="#C9A260" stroke-width="0.8" opacity="0.15"
+      stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+</svg>

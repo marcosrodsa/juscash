@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JusCash — Dashboard de Performance</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --teal: #0F8B8D; --navy: #002355; --bg: #eef2f7;
+      --card: #fff; --text: #1a202c; --muted: #6b7280;
+      --border: #e2e8f0; --gap: 20px; --radius: 12px;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; background:var(--bg); color:var(--text); font-size:14px; line-height:1.5; }
+
+    /* HEADER */
+    .header { background:var(--navy); padding:0 28px; display:flex; align-items:center; justify-content:space-between; height:58px; position:sticky; top:0; z-index:100; box-shadow:0 2px 8px rgba(0,0,0,.25); }
+    .header-left { display:flex; align-items:center; gap:14px; }
+    .logo { height:28px; width:auto; display:block; }
+    .header-title { color:#fff; font-size:15px; font-weight:700; }
+    .header-sub { color:rgba(255,255,255,.45); font-size:11px; }
+    .header-right { display:flex; gap:10px; align-items:center; }
+    .fsel { background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.2); color:#fff; padding:6px 10px; border-radius:6px; font-size:12px; cursor:pointer; outline:none; }
+    .fsel option { background:var(--navy); }
+    .badge { background:var(--teal); color:#fff; font-size:10px; font-weight:700; padding:3px 10px; border-radius:20px; }
+    .btn-logout { background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.25); color:rgba(255,255,255,.8); padding:6px 14px; border-radius:6px; font-size:12px; cursor:pointer; text-decoration:none; transition:background .15s; }
+    .btn-logout:hover { background:rgba(220,38,38,.7); color:#fff; border-color:transparent; }
+    /* TABS */
+    .tab-nav { background:var(--navy); border-bottom:2px solid rgba(255,255,255,.1); display:flex; padding:0 28px; gap:4px; }
+    .tab-btn { color:rgba(255,255,255,.5); font-size:12px; font-weight:600; padding:10px 18px; cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-2px; transition:color .15s,border-color .15s; letter-spacing:.03em; background:none; border-top:none; border-left:none; border-right:none; }
+    .tab-btn:hover { color:rgba(255,255,255,.85); }
+    .tab-btn.active { color:#fff; border-bottom-color:var(--teal); }
+    .tab-pane { display:none; }
+    .tab-pane.active { display:block; }
+    /* ANÁLISE TAB */
+    .analise-grid { display:grid; grid-template-columns:1fr 1fr; gap:var(--gap); }
+    .analise-card { background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,.08); padding:22px 24px; }
+    .analise-card.full { grid-column:1/-1; }
+    .analise-title { font-size:14px; font-weight:700; color:var(--navy); margin-bottom:4px; }
+    .analise-sub { font-size:11px; color:var(--muted); margin-bottom:16px; }
+    .hip-card { border-left:4px solid var(--teal); background:#f8fafc; border-radius:0 8px 8px 0; padding:12px 16px; margin-bottom:12px; }
+    .hip-card:last-child { margin-bottom:0; }
+    .hip-label { font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.5px; color:var(--teal); margin-bottom:4px; }
+    .hip-title { font-size:13px; font-weight:700; color:var(--navy); margin-bottom:6px; }
+    .hip-body { font-size:12px; color:#4b5563; line-height:1.6; }
+    .hip-dado { font-size:11px; color:var(--muted); margin-top:6px; padding-top:6px; border-top:1px solid #e2e8f0; }
+    .gap-item { display:flex; gap:14px; align-items:flex-start; padding:10px 0; border-bottom:1px solid #f0f4f8; }
+    .gap-item:last-child { border-bottom:none; }
+    .gap-num { min-width:26px; height:26px; background:var(--navy); color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; flex-shrink:0; }
+    .gap-text strong { display:block; font-size:12px; font-weight:700; color:var(--navy); }
+    .gap-text span { font-size:11px; color:#6b7280; line-height:1.5; }
+    .funil-tbl { width:100%; border-collapse:collapse; font-size:12px; }
+    .funil-tbl th { padding:8px 10px; text-align:right; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.4px; color:var(--muted); background:#f8fafc; border-bottom:2px solid var(--border); }
+    .funil-tbl th:first-child { text-align:left; }
+    .funil-tbl td { padding:8px 10px; border-bottom:1px solid #f0f4f8; text-align:right; }
+    .funil-tbl td:first-child { text-align:left; font-weight:600; color:var(--navy); }
+    .funil-tbl tr:hover td { background:#f8fafc; }
+    .funil-tbl tr.best td { background:#f0fdf4; }
+    .pct-chip { display:inline-block; padding:2px 7px; border-radius:12px; font-size:11px; font-weight:700; }
+    .pct-hi { background:#dcfce7; color:#15803d; }
+    .pct-lo { background:#fee2e2; color:#991b1b; }
+    .pct-md { background:#fef3c7; color:#92400e; }
+    .origem-toggle { font-size:11px; background:none; border:1px solid var(--border); border-radius:5px; padding:3px 8px; cursor:pointer; color:var(--muted); margin-left:auto; }
+    .origem-toggle:hover { border-color:var(--teal); color:var(--teal); }
+
+    /* LAYOUT */
+    .main { max-width:1300px; margin:0 auto; padding:22px; }
+    .section-title { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.6px; color:var(--muted); margin:24px 0 14px; display:flex; align-items:center; gap:8px; }
+    .section-title::after { content:''; flex:1; height:1px; background:var(--border); }
+
+    /* CARDS */
+    .card { background:var(--card); border-radius:var(--radius); box-shadow:0 1px 4px rgba(0,0,0,.06); }
+    .card-pad { padding:20px 22px; }
+    .card-title { font-size:13px; font-weight:700; color:var(--text); }
+    .card-sub { font-size:11px; color:var(--muted); margin-top:2px; margin-bottom:14px; }
+
+    /* KPI ROW */
+    .kpi-row { display:grid; grid-template-columns:repeat(5,1fr); gap:var(--gap); }
+    .kpi-fin { display:grid; grid-template-columns:repeat(5,1fr); gap:var(--gap); margin-top:var(--gap); }
+    .kpi-midia { display:grid; grid-template-columns:repeat(3,1fr); gap:var(--gap); margin-top:var(--gap); }
+    .kpi-card { padding:18px 20px; border-top:3px solid var(--teal); position:relative; overflow:hidden; }
+    .kpi-card.navy { border-top-color:var(--navy); }
+    .kpi-card.amber-top { border-top-color:#f59e0b; }
+    .kpi-label { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); margin-bottom:6px; display:flex; align-items:center; gap:5px; }
+    .kpi-value { font-size:26px; font-weight:800; color:var(--text); line-height:1; }
+    .kpi-rate { font-size:11px; color:var(--teal); font-weight:600; margin-top:5px; }
+    .kpi-rate.navy { color:var(--navy); }
+    .kpi-icon { position:absolute; right:14px; top:14px; font-size:20px; opacity:.12; }
+    /* RAG dots */
+    .rag { width:8px; height:8px; border-radius:50%; display:inline-block; flex-shrink:0; }
+    .rag-g { background:#28A745; } .rag-a { background:#FFC107; } .rag-r { background:#DC3545; }
+    /* Abril banner */
+    .abr-banner { border-radius:8px; padding:9px 14px; font-size:12px; line-height:1.5; margin-bottom:var(--gap); }
+    .abr-banner b { font-weight:700; }
+
+    /* GRID LAYOUTS */
+    .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:var(--gap); }
+    .grid-3-1 { display:grid; grid-template-columns:2fr 1fr; gap:var(--gap); }
+    .chart-wrap { position:relative; height:250px; }
+    .chart-wrap-sm { position:relative; height:210px; }
+
+    /* INSIGHT */
+    .insight { background:#fffbeb; border:1px solid #fde68a; border-left:4px solid #f59e0b; border-radius:var(--radius); padding:14px 18px; }
+    .insight-title { font-size:13px; font-weight:700; color:#92400e; margin-bottom:5px; }
+    .insight-body { font-size:12px; color:#78350f; line-height:1.65; }
+
+    /* FUNNEL */
+    .funnel-wrap { display:flex; flex-direction:column; align-items:center; gap:0; padding:4px 6px; }
+    .funnel-outer { display:flex; align-items:stretch; gap:12px; }
+    .funnel-steps { flex:1; }
+    .funnel-step { width:100%; position:relative; height:46px; margin-bottom:6px; }
+    .funnel-bg { position:absolute; inset:0; }
+    .funnel-text { position:relative; z-index:2; height:100%; display:flex; align-items:center; justify-content:space-between; color:#fff; }
+    .funnel-label { font-size:11px; font-weight:700; white-space:nowrap; }
+    .funnel-val { font-size:14px; font-weight:800; white-space:nowrap; }
+    .funnel-badge {
+      position:absolute; bottom:-12px; left:50%; transform:translateX(-50%);
+      z-index:10; white-space:nowrap;
+      background:#fff; color:#002355; font-size:11px; font-weight:800;
+      padding:3px 12px; border-radius:20px;
+      border:2px solid #0F8B8D;
+      box-shadow:0 2px 6px rgba(0,0,0,.15);
+      letter-spacing:.2px;
+    }
+    /* SIDE ARROW */
+    .funnel-arrow-col { display:flex; flex-direction:column; align-items:center; width:48px; padding:0 2px; }
+    .funnel-arrow-line { flex:1; width:2px; background:linear-gradient(to bottom, #002355, #0F8B8D); border-radius:2px; }
+    .funnel-arrow-head { width:0; height:0; border-left:6px solid transparent; border-right:6px solid transparent; border-top:10px solid #0F8B8D; margin-top:-1px; }
+    .funnel-arrow-badge {
+      background:#0F8B8D; color:#fff; font-size:13px; font-weight:900;
+      padding:6px 10px; border-radius:8px; text-align:center; line-height:1.3;
+      white-space:nowrap; box-shadow:0 2px 6px rgba(15,139,141,.35);
+    }
+    .funnel-arrow-label { font-size:9px; color:var(--muted); text-align:center; margin-top:4px; text-transform:uppercase; letter-spacing:.4px; }
+
+    /* TABLE — generic (keywords / grupos) */
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; font-size:12px; }
+    thead th { padding:9px 12px; text-align:left; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.4px; color:var(--muted); background:#f8fafc; border-bottom:1px solid var(--border); cursor:pointer; user-select:none; white-space:nowrap; }
+    thead th:hover { color:var(--text); }
+    tbody td { padding:9px 12px; border-bottom:1px solid #f1f5f9; white-space:nowrap; }
+    tbody tr:last-child td { border-bottom:none; }
+    tbody tr:hover { background:#f8fafc; }
+    .pill { display:inline-block; padding:2px 7px; border-radius:4px; font-size:10px; font-weight:700; }
+    .pill-meta { background:#dbeafe; color:#1d4ed8; }
+    .pill-google { background:#dcfce7; color:#15803d; }
+    .pill-kw { background:#f3e8ff; color:#7c3aed; }
+    .pill-best { background:#fef9c3; color:#854d0e; }
+    .bar-cell { display:flex; align-items:center; gap:6px; }
+    .bar-bg { flex:1; height:4px; background:#e2e8f0; border-radius:2px; min-width:36px; }
+
+    /* ── CAMP TABLE — sticky + precision design ─────────────────────────── */
+    .camp-wrap { overflow-x:auto; overflow-y:auto; max-height:520px; border-radius:0 0 10px 10px; scrollbar-width:thin; scrollbar-color:var(--teal) #e2e8f0; }
+    .camp-wrap::-webkit-scrollbar { width:5px; height:5px; }
+    .camp-wrap::-webkit-scrollbar-track { background:#e2e8f0; }
+    .camp-wrap::-webkit-scrollbar-thumb { background:var(--teal); border-radius:3px; }
+    .camp-table { width:max-content; min-width:100%; border-collapse:collapse; font-size:11.5px; font-variant-numeric:tabular-nums; }
+    /* Header */
+    .camp-table thead th { position:sticky; top:0; z-index:2; padding:9px 10px; background:var(--navy); color:rgba(255,255,255,.65); font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.55px; white-space:nowrap; cursor:pointer; user-select:none; text-align:right; border-bottom:2px solid rgba(255,255,255,.1); transition:color .15s,background .15s; }
+    .camp-table thead th:hover { color:#fff; background:#003070; }
+    .camp-table thead th.th-left { text-align:left; }
+    .camp-table thead th.sort-asc::after  { content:' ▲'; color:var(--teal); font-size:9px; }
+    .camp-table thead th.sort-desc::after { content:' ▼'; color:var(--teal); font-size:9px; }
+    /* Sticky cols */
+    .camp-table .sc1 { position:sticky; left:0;   z-index:1; min-width:72px;  max-width:72px; }
+    .camp-table .sc2 { position:sticky; left:72px; z-index:1; min-width:94px;  max-width:94px; }
+    .camp-table .sc3 { position:sticky; left:166px;z-index:1; min-width:210px; max-width:210px; box-shadow:3px 0 10px rgba(0,0,0,.1); }
+    .camp-table thead .sc1,.camp-table thead .sc2,.camp-table thead .sc3 { z-index:3; }
+    /* Body cells */
+    .camp-table tbody td { padding:6px 10px; border-bottom:1px solid #f0f4f8; background:#fff; white-space:nowrap; text-align:right; color:#374151; transition:background .1s; }
+    .camp-table tbody td.td-left { text-align:left; }
+    .camp-table tbody tr:nth-child(even) td { background:#fafbfd; }
+    .camp-table tbody tr:hover td { background:#eef4ff !important; }
+    .camp-table tbody tr:hover .sc3 { box-shadow:3px 0 10px rgba(0,35,100,.14); }
+    /* Foot (totals) */
+    .camp-table tfoot td { padding:8px 10px; background:#f0f4f8; font-weight:700; font-size:11px; color:var(--navy); border-top:2px solid var(--navy); text-align:right; position:sticky; bottom:0; z-index:2; white-space:nowrap; }
+    .camp-table tfoot td.td-left { text-align:left; }
+    .camp-table tfoot .sc3 { z-index:3; box-shadow:3px 0 10px rgba(0,0,0,.08); }
+    /* Status badge */
+    .st { display:inline-flex; align-items:center; gap:3px; padding:2px 6px; border-radius:20px; font-size:9.5px; font-weight:800; letter-spacing:.3px; line-height:1.4; }
+    .st-g { background:#dcfce7; color:#15803d; }
+    .st-a { background:#fef3c7; color:#92400e; }
+    .st-r { background:#fee2e2; color:#991b1b; }
+    .st-n { background:#f1f5f9; color:#94a3b8; }
+    .st-mes { display:block; font-size:9px; color:var(--muted); font-weight:500; margin-top:2px; }
+    /* Pct bar inline */
+    .pct-wrap { display:flex; align-items:center; justify-content:flex-end; gap:5px; }
+    .pct-bar  { width:38px; height:3px; background:#e2e8f0; border-radius:2px; overflow:hidden; flex-shrink:0; }
+    .pct-fill { height:100%; border-radius:2px; }
+    .bar-fill { height:100%; border-radius:2px; }
+    .highlight { font-weight:700; color:var(--teal); }
+    .footer { text-align:center; padding:18px; color:var(--muted); font-size:11px; margin-top:8px; }
+    .no-data { text-align:center; padding:24px; color:var(--muted); font-size:12px; }
+
+    @media(max-width:900px) {
+      .kpi-row { grid-template-columns:repeat(2,1fr); }
+      .grid-2,.grid-3-1 { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <img class="logo" src="https://www.juscash.com.br/wp-content/themes/s3/assets/img/logo-white.svg" alt="JusCash">
+    <div>
+      <div class="header-title">JusCash Dashboard</div>
+      <div class="header-sub">Performance · Campanhas · Funil</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <select class="fsel" id="f-mes" onchange="update()">
+      <option value="all">Todos os meses</option>
+      <option value="Jan/26">Janeiro 2026</option>
+      <option value="Fev/26">Fevereiro 2026</option>
+      <option value="Mar/26">Março 2026</option>
+      <option value="Abr/26">Abril 2026</option>
+    </select>
+    <select class="fsel" id="f-origem" onchange="update()">
+      <option value="all">Todas as origens</option>
+      <option value="Busca Paga">Busca Paga</option>
+      <option value="Contato Direto">Contato Direto</option>
+      <option value="Reanálise Proativa">Reanálise Proativa</option>
+      <option value="Contato reativo de lead">Contato reativo de lead</option>
+      <option value="Contato ativo">Contato ativo</option>
+      <option value="Recompra">Recompra</option>
+      <option value="Busca Orgânica">Busca Orgânica</option>
+    </select>
+    <select class="fsel" id="f-plat" onchange="update()">
+      <option value="all">Todas as plataformas</option>
+      <option value="Meta Ads">Meta Ads</option>
+      <option value="Google Ads">Google Ads</option>
+    </select>
+    <div class="badge">Jan–Abr 2026</div>
+    <a class="btn-logout" href="/">⎋ Sair</a>
+  </div>
+</div>
+
+<div class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab('dashboard',this)">📊 Dashboard</button>
+  <button class="tab-btn" onclick="switchTab('analise',this)">🔬 Análise Estratégica</button>
+</div>
+
+<div class="tab-pane active" id="tab-dashboard">
+<div class="main">
+
+  <!-- KPIs -->
+  <div class="section-title">Visão Geral · Funil</div>
+  <div id="abr-banner-wrap"></div>
+  <div class="kpi-row">
+    <div class="card kpi-card"><div class="kpi-icon">👥</div><div class="kpi-label"><span class="rag" id="rag-leads"></span>Leads</div><div class="kpi-value" id="kpi-leads">—</div><div class="kpi-rate" id="kpi-leads-r"></div></div>
+    <div class="card kpi-card"><div class="kpi-icon">⚖️</div><div class="kpi-label"><span class="rag" id="rag-mqls"></span>MQLs (Advogados)</div><div class="kpi-value" id="kpi-mqls">—</div><div class="kpi-rate" id="kpi-mqls-r"></div></div>
+    <div class="card kpi-card"><div class="kpi-icon">📄</div><div class="kpi-label"><span class="rag" id="rag-proc"></span>Processos Enviados</div><div class="kpi-value" id="kpi-proc">—</div><div class="kpi-rate" id="kpi-proc-r"></div></div>
+    <div class="card kpi-card"><div class="kpi-icon">📋</div><div class="kpi-label"><span class="rag" id="rag-prop"></span>Propostas</div><div class="kpi-value" id="kpi-prop">—</div><div class="kpi-rate" id="kpi-prop-r"></div></div>
+    <div class="card kpi-card navy"><div class="kpi-icon">🏆</div><div class="kpi-label"><span class="rag" id="rag-ganhos"></span>Ganhos</div><div class="kpi-value" id="kpi-ganhos">—</div><div class="kpi-rate navy" id="kpi-ganhos-r"></div></div>
+  </div>
+
+  <!-- KPIs Financeiros -->
+  <div class="section-title">Visão Geral · Financeiro</div>
+  <div class="kpi-fin">
+    <div class="card kpi-card amber-top"><div class="kpi-icon">💰</div><div class="kpi-label">R$ Total Investido</div><div class="kpi-value" id="kpi-invest">—</div><div class="kpi-rate" id="kpi-invest-r"></div></div>
+    <div class="card kpi-card amber-top"><div class="kpi-icon">🖱️</div><div class="kpi-label">R$ CPC · Custo por Clique</div><div class="kpi-value" id="kpi-cpc">—</div><div class="kpi-rate" id="kpi-cpc-r"></div></div>
+    <div class="card kpi-card amber-top"><div class="kpi-icon">🔍</div><div class="kpi-label">R$ CPL · Custo por Lead</div><div class="kpi-value" id="kpi-cpl">—</div><div class="kpi-rate" id="kpi-cpl-r"></div></div>
+    <div class="card kpi-card amber-top"><div class="kpi-icon">⚖️</div><div class="kpi-label">R$ MQL · Custo por MQL</div><div class="kpi-value" id="kpi-mql">—</div><div class="kpi-rate" id="kpi-mql-r"></div></div>
+    <div class="card kpi-card navy"><div class="kpi-icon">🎯</div><div class="kpi-label">R$ CAC · Custo por Ganho</div><div class="kpi-value" id="kpi-cac">—</div><div class="kpi-rate navy" id="kpi-cac-r"></div></div>
+  </div>
+
+  <!-- KPIs Alcance (Impressões / Cliques / CTR) -->
+  <div class="section-title" style="margin-top:var(--gap)">Visão Geral · Alcance</div>
+  <div class="kpi-midia">
+    <div class="card kpi-card"><div class="kpi-icon">👁️</div><div class="kpi-label">Impressões</div><div class="kpi-value" id="kpi-impr">—</div><div class="kpi-rate" id="kpi-impr-r"></div></div>
+    <div class="card kpi-card"><div class="kpi-icon">🖱️</div><div class="kpi-label">Cliques</div><div class="kpi-value" id="kpi-clicks">—</div><div class="kpi-rate" id="kpi-clicks-r"></div></div>
+    <div class="card kpi-card navy"><div class="kpi-icon">📊</div><div class="kpi-label">CTR · Taxa de Clique</div><div class="kpi-value" id="kpi-ctr">—</div><div class="kpi-rate navy" id="kpi-ctr-r"></div></div>
+  </div>
+
+  <!-- INSIGHT -->
+  <div id="insight-box" style="margin-top:var(--gap)"></div>
+
+  <!-- FUNIL + ORIGENS -->
+  <div class="section-title">Funil de Conversão</div>
+  <div class="grid-3-1">
+    <div class="card card-pad">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+        <div>
+          <div class="card-title">Volume por Canal de Origem</div>
+          <div class="card-sub" id="origem-sub">Top canais — volume em cada etapa</div>
+        </div>
+        <button class="origem-toggle" id="escala-toggle" onclick="toggleEscalaOrigem()">escala log</button>
+      </div>
+      <div class="chart-wrap" style="height:280px"><canvas id="c-origem"></canvas></div>
+    </div>
+    <div class="card card-pad">
+      <div class="card-title">Funil Total</div>
+      <div class="card-sub" id="funil-sub">Acumulado do período</div>
+      <div id="funil-visual" style="padding-top:6px"></div>
+    </div>
+  </div>
+  <div class="grid-2" style="margin-top:var(--gap)">
+    <div class="card card-pad">
+      <div class="card-title">% Conversão (Ganho) por Canal</div>
+      <div class="card-sub">Taxa lead→ganho por origem — identifica canais de maior qualidade</div>
+      <div class="chart-wrap"><canvas id="c-conv"></canvas></div>
+    </div>
+    <div class="card card-pad">
+      <div class="card-title">MQLs por Canal</div>
+      <div class="card-sub">Qualidade do lead: % advogados por origem</div>
+      <div class="chart-wrap"><canvas id="c-mql-canal"></canvas></div>
+    </div>
+  </div>
+
+  <!-- PERÍODO -->
+  <div class="section-title">Evolução Mensal</div>
+  <div class="grid-2">
+    <div class="card card-pad">
+      <div class="card-title">Volume do Funil por Mês</div>
+      <div class="card-sub">Leads → MQLs → Processos → Propostas → Ganhos</div>
+      <div class="chart-wrap"><canvas id="c-mes"></canvas></div>
+    </div>
+    <div class="card card-pad">
+      <div class="card-title">Taxa de Conversão por Etapa / Mês</div>
+      <div class="card-sub">Lead→MQL % · MQL→Processo % · Proposta→Ganho %</div>
+      <div class="chart-wrap"><canvas id="c-taxa"></canvas></div>
+    </div>
+  </div>
+
+  <!-- MÍDIA PAGA -->
+  <div class="section-title">Mídia Paga</div>
+  <div class="card card-pad" style="margin-bottom:var(--gap)">
+    <div class="card-title">Investimento × Eficiência por Mês</div>
+    <div class="card-sub">Barras: R$ Meta + Google (eixo esq.) · Linhas: Leads totais (esq.) · CPL e CPMql em R$ (eixo dir.)</div>
+    <div class="chart-wrap" style="height:280px"><canvas id="c-invest"></canvas></div>
+  </div>
+  <div class="card card-pad">
+    <div class="card-title">CPL vs CPMql por Plataforma</div>
+    <div class="card-sub">Meta Ads (azul) e Google Ads (verde) — CPL sólido · CPMql tracejado · filtre pela plataforma para isolar</div>
+    <div class="chart-wrap-sm"><canvas id="c-cpl"></canvas></div>
+  </div>
+
+  <!-- UTM -->
+  <div class="section-title">Análise UTM</div>
+  <div class="grid-2">
+    <!-- GOOGLE KEYWORDS -->
+    <div class="card">
+      <div class="card-pad" style="padding-bottom:0">
+        <div class="card-title">Google Ads — Palavras-chave</div>
+        <div class="card-sub">Performance por keyword · leads, MQLs, % conversão</div>
+      </div>
+      <div class="table-wrap">
+        <table id="t-kw">
+          <thead><tr>
+            <th>Keyword</th>
+            <th style="text-align:right">Leads</th>
+            <th style="text-align:right">MQLs</th>
+            <th>% MQL</th>
+          </tr></thead>
+          <tbody id="tb-kw"></tbody>
+        </table>
+      </div>
+    </div>
+    <!-- META GRUPOS -->
+    <div class="card">
+      <div class="card-pad" style="padding-bottom:0">
+        <div class="card-title">Meta Ads — Públicos / Grupos</div>
+        <div class="card-sub">Performance por audiência · leads, MQLs, % conversão</div>
+      </div>
+      <div class="table-wrap">
+        <table id="t-grupos">
+          <thead><tr>
+            <th>Grupo / Audiência</th>
+            <th style="text-align:right">Leads</th>
+            <th style="text-align:right">MQLs</th>
+            <th>% MQL</th>
+          </tr></thead>
+          <tbody id="tb-grupos"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- CAMPANHAS TABLE -->
+  <div class="section-title">Detalhamento de Campanhas</div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <div class="camp-wrap">
+      <table class="camp-table" id="t-camp">
+        <thead><tr id="tr-camp-head">
+          <th class="sc1 th-left" onclick="sortCamp('status')"     id="sh-status">Status</th>
+          <th class="sc2 th-left" onclick="sortCamp('plataforma')" id="sh-plataforma">Plataforma</th>
+          <th class="sc3 th-left" onclick="sortCamp('campanha')"   id="sh-campanha">Campanha</th>
+          <th onclick="sortCamp('impressoes')" id="sh-impressoes">Impressões</th>
+          <th onclick="sortCamp('cpc')"        id="sh-cpc">$ Clique</th>
+          <th onclick="sortCamp('cliques')"    id="sh-cliques">Cliques</th>
+          <th onclick="sortCamp('leads')"      id="sh-leads">Leads</th>
+          <th onclick="sortCamp('cpl')"        id="sh-cpl">$ Lead</th>
+          <th onclick="sortCamp('mqls')"       id="sh-mqls">MQLs</th>
+          <th onclick="sortCamp('cpMql')"      id="sh-cpMql">$ MQL</th>
+          <th onclick="sortCamp('pctMql')"     id="sh-pctMql">% MQLs</th>
+          <th onclick="sortCamp('custo')"      id="sh-custo">Custo</th>
+        </tr></thead>
+        <tbody id="tb-camp"></tbody>
+        <tfoot id="tf-camp"></tfoot>
+      </table>
+    </div>
+  </div>
+
+</div><!-- /main -->
+</div><!-- /tab-dashboard -->
+
+<!-- ═══════════ ABA: ANÁLISE ESTRATÉGICA ═══════════ -->
+<div class="tab-pane" id="tab-analise">
+<div class="main">
+
+  <div class="section-title">Funil Completo por Canal de Origem</div>
+  <div class="analise-card full" style="padding:0;overflow:hidden">
+    <div style="padding:16px 20px 0;display:flex;align-items:center;justify-content:space-between">
+      <div>
+        <div class="analise-title">Funil por Canal — Jan a Abr/2026</div>
+        <div class="analise-sub">Todas as 5 etapas em % · Fonte: CRM Ploomes · Melhor canal destacado</div>
+      </div>
+    </div>
+    <div style="padding:12px 20px 20px;overflow-x:auto">
+      <table class="funil-tbl" id="t-funil-canal">
+        <thead><tr>
+          <th>Canal de Origem</th>
+          <th>Leads</th>
+          <th>MQLs</th><th>% Lead→MQL</th>
+          <th>Processos</th><th>% MQL→Proc</th>
+          <th>Propostas</th><th>% Proc→Prop</th>
+          <th>Ganhos</th><th>% Prop→Ganho</th>
+          <th style="color:var(--navy)">% Lead→Ganho</th>
+        </tr></thead>
+        <tbody id="tb-funil-canal"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section-title" style="margin-top:28px">Diagnóstico de Março 2026</div>
+  <div class="analise-card full">
+    <div class="analise-title">⚠️ Anomalia: Maior volume, menor conversão</div>
+    <div class="analise-sub">Março teve 3.617 leads e 1.922 MQLs (máximos do período) mas apenas 230 ganhos — taxa Lead→Ganho de 6,4% vs 14,2% em Fevereiro. Três hipóteses explicam esse resultado:</div>
+    <div class="hip-card">
+      <div class="hip-label">Hipótese 1</div>
+      <div class="hip-title">Qualidade dos leads de mídia paga degradou com o aumento de budget</div>
+      <div class="hip-body">O CPL de março caiu para R$8,22 (vs R$8,07 em Jan e R$6,69 em Fev) enquanto o investimento subiu 59% vs Fev (R$15.640 → R$6.949). Aumento rápido de budget geralmente dilui a qualidade de audiência — o algoritmo expande para públicos menos qualificados para gastar o orçamento disponível.</div>
+      <div class="hip-dado">📊 Dado usado: CAMP_BY_MES — custo Meta+Google Mar/26 R$15.641 vs Fev/26 R$10.949. CPL médio caiu mas ganhos também caíram, sugerindo leads com menor intenção real. <b>Investigar:</b> % leads com OAB validado em março vs meses anteriores; frequência média dos anúncios (saturação).</div>
+    </div>
+    <div class="hip-card">
+      <div class="hip-label">Hipótese 2</div>
+      <div class="hip-title">Lag temporal — leads de março ainda estão no pipeline de conversão</div>
+      <div class="hip-body">O ciclo de fechamento da JusCash leva 2 a 4 semanas (Lead→Ganho). Leads captados em março podem estar em fase de Proposta ou Processo em abril. Isso explicaria o baixo número de ganhos registrados em março sem necessariamente indicar qualidade inferior.</div>
+      <div class="hip-dado">📊 Dado usado: Abr/26 tem 502 leads no CRM mas 0 ganhos registrados — confirma que o ciclo ainda está aberto. Propostas em Mar/26: 414 (vs 332 em Fev). <b>Investigar:</b> quantos leads de Mar/26 ainda estão com status "Processo" ou "Proposta" em aberto no CRM hoje.</div>
+    </div>
+    <div class="hip-card">
+      <div class="hip-label">Hipótese 3</div>
+      <div class="hip-title">Mix de canais pior — crescimento concentrado em Busca Paga (baixa conversão)</div>
+      <div class="hip-body">Em março, Busca Paga cresceu 79% em leads vs fevereiro (2.490 → 1.407) enquanto canais de alta conversão (Recompra, Contato Direto) cresceram menos. Busca Paga converte apenas 1,2% lead→ganho vs 48% de Recompra — o mix de origem em março foi muito mais dependente de um canal de baixa qualidade.</div>
+      <div class="hip-dado">📊 Dado usado: ORIGENS_AGG Mar/26 — Busca Paga 2.490 leads (69% do total do mês), Recompra 137 leads (4%). <b>Investigar:</b> comparar mix de origem Jan vs Fev vs Mar — confirmar se concentração em Busca Paga correlaciona com queda de conversão.</div>
+    </div>
+  </div>
+
+  <div class="section-title" style="margin-top:28px">Dados Adicionais Desejados</div>
+  <div class="analise-grid">
+    <div class="analise-card">
+      <div class="analise-title">📋 5 Dados que Elevariam a Análise</div>
+      <div class="analise-sub">Gaps identificados nas bases fornecidas</div>
+      <div class="gap-item">
+        <div class="gap-num">1</div>
+        <div class="gap-text"><strong>Tempo médio por etapa do funil</strong><span>Sem saber quanto tempo cada lead leva em Lead→MQL→Processo→Proposta→Ganho, não é possível separar "leads lentos" de "leads perdidos". Fundamental para calcular o ciclo real e o lag de março.</span></div>
+      </div>
+      <div class="gap-item">
+        <div class="gap-num">2</div>
+        <div class="gap-text"><strong>Valor do processo / Ticket médio por ganho</strong><span>Saber que houve 753 ganhos não basta — se um ganho de Recompra vale R$80k e um de Busca Paga vale R$15k, o ROI real por canal é completamente diferente do que os números de volume sugerem.</span></div>
+      </div>
+      <div class="gap-item">
+        <div class="gap-num">3</div>
+        <div class="gap-text"><strong>Validação OAB dos leads (é advogado de fato?)</strong><span>% de leads que são advogados registrados indica qualidade da segmentação. Se em março 60% dos leads não eram advogados, o problema não é conversão — é captação do público errado.</span></div>
+      </div>
+      <div class="gap-item">
+        <div class="gap-num">4</div>
+        <div class="gap-text"><strong>Frequência de anúncios e CPM por campanha</strong><span>Sinal de saturação de audiência. Se o CPM subiu +30% em março com frequência acima de 4, isso confirma que o aumento de budget atingiu o limite de alcance qualificado e começou a impactar públicos irrelevantes.</span></div>
+      </div>
+      <div class="gap-item">
+        <div class="gap-num">5</div>
+        <div class="gap-text"><strong>Motivo de perda por etapa do funil</strong><span>Por que leads não viraram MQL? Por que processos não viraram proposta? Sem o "motivo de perda" do CRM, qualquer hipótese sobre a queda de março é especulação — não dá para agir com precisão.</span></div>
+      </div>
+    </div>
+    <div class="analise-card">
+      <div class="analise-title">📅 Dashboard Segunda-Feira: Lógica de Leitura</div>
+      <div class="analise-sub">Como a equipe de marketing deve ler o dashboard toda semana</div>
+      <div class="gap-item">
+        <div class="gap-num">1</div>
+        <div class="gap-text"><strong>Verifique o CPL e CPMql por plataforma</strong><span>Se CPL subiu mais de 15% semana a semana, algo mudou na plataforma (saturação, concorrência, qualidade do criativo). Pause e teste novo criativo.</span></div>
+      </div>
+      <div class="gap-item">
+        <div class="gap-num">2</div>
+        <div class="gap-text"><strong>Compare % MQL por campanha</strong><span>Campanhas abaixo de 20% de MQL estão trazendo leads não qualificados. Pausar ou revisar segmentação. Foco nas campanhas acima de 50%.</span></div>
+      </div>
+      <div class="gap-item">
+        <div class="gap-num">3</div>
+        <div class="gap-text"><strong>Monitore Recompra vs Busca Paga</strong><span>O canal de Recompra converte 48% lead→ganho com custo zero de mídia. Toda semana que o time não ativa Recompra é dinheiro deixado na mesa. Meta: pelo menos 15% do volume de leads via Recompra.</span></div>
+      </div>
+      <div class="gap-item">
+        <div class="gap-num">4</div>
+        <div class="gap-text"><strong>Alerta de anomalia de volume</strong><span>Se leads cresceram mais de 30% sem crescimento proporcional de MQLs, é sinal de degradação de qualidade. Investigar antes de aumentar budget.</span></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main analise -->
+</div><!-- /tab-analise -->
+
+<div class="footer">JusCash Dashboard · Jan–Abr 2026 · Fonte: CRM Ploomes + Meta Ads + Google Ads</div>
+
+<script>
+// ─── EMBEDDED DATA ─────────────────────────────────────────────────────────
+const FUNIL_AGG = {"all|all":{"leads":8630,"mqls":5040,"processos":4063,"propostas":1010,"ganhos":753},"Jan/26|all":{"leads":2077,"mqls":1355,"processos":1181,"propostas":257,"ganhos":178},"Fev/26|all":{"leads":2434,"mqls":1554,"processos":1264,"propostas":332,"ganhos":345},"all|Google Ads":{"leads":559,"mqls":114,"processos":22,"propostas":5,"ganhos":3},"Fev/26|Google Ads":{"leads":133,"mqls":40,"processos":9,"propostas":2,"ganhos":1},"all|Meta Ads":{"leads":1299,"mqls":311,"processos":6,"propostas":1,"ganhos":3},"Fev/26|Meta Ads":{"leads":215,"mqls":66,"processos":4,"propostas":1,"ganhos":2},"Mar/26|all":{"leads":3617,"mqls":1922,"processos":1517,"propostas":414,"ganhos":230},"Mar/26|Meta Ads":{"leads":877,"mqls":193,"processos":2,"propostas":0,"ganhos":1},"Mar/26|Google Ads":{"leads":264,"mqls":48,"processos":8,"propostas":1,"ganhos":0},"Abr/26|all":{"leads":502,"mqls":209,"processos":101,"propostas":7,"ganhos":0},"Abr/26|Meta Ads":{"leads":207,"mqls":52,"processos":0,"propostas":0,"ganhos":0},"Abr/26|Google Ads":{"leads":162,"mqls":26,"processos":5,"propostas":2,"ganhos":2}};
+
+const ORIGENS_AGG = {"all|all":[{"nome":"Busca Paga","leads":5246,"mqls":2142,"processos":1119,"propostas":239,"ganhos":110},{"nome":"Contato Direto","leads":865,"mqls":796,"processos":865,"propostas":277,"ganhos":247},{"nome":"Reanálise Proativa","leads":392,"mqls":391,"processos":392,"propostas":48,"ganhos":26},{"nome":"Contato reativo de lead","leads":385,"mqls":307,"processos":385,"propostas":66,"ganhos":41},{"nome":"Contato ativo","leads":372,"mqls":336,"processos":347,"propostas":56,"ganhos":41},{"nome":"Recompra","leads":351,"mqls":327,"processos":351,"propostas":147,"ganhos":170},{"nome":"Busca Orgânica","leads":300,"mqls":176,"processos":125,"propostas":28,"ganhos":26}],"Jan/26|all":[{"nome":"Busca Paga","leads":1104,"mqls":479,"processos":307,"propostas":70,"ganhos":37},{"nome":"Contato Direto","leads":218,"mqls":196,"processos":218,"propostas":68,"ganhos":60},{"nome":"Reanálise Proativa","leads":86,"mqls":86,"processos":86,"propostas":13,"ganhos":7},{"nome":"Recompra","leads":84,"mqls":80,"processos":84,"propostas":32,"ganhos":40},{"nome":"Contato reativo de lead","leads":80,"mqls":63,"processos":80,"propostas":15,"ganhos":10},{"nome":"Contato ativo","leads":76,"mqls":71,"processos":72,"propostas":14,"ganhos":10},{"nome":"Busca Orgânica","leads":71,"mqls":45,"processos":36,"propostas":9,"ganhos":9}],"Fev/26|all":[{"nome":"Busca Paga","leads":1407,"mqls":567,"processos":257,"propostas":64,"ganhos":36},{"nome":"Contato Direto","leads":246,"mqls":225,"processos":246,"propostas":81,"ganhos":77},{"nome":"Reanálise Proativa","leads":112,"mqls":112,"processos":112,"propostas":15,"ganhos":7},{"nome":"Contato ativo","leads":104,"mqls":95,"processos":99,"propostas":17,"ganhos":16},{"nome":"Contato reativo de lead","leads":102,"mqls":83,"processos":102,"propostas":20,"ganhos":15},{"nome":"Recompra","leads":96,"mqls":88,"processos":96,"propostas":40,"ganhos":50},{"nome":"Busca Orgânica","leads":73,"mqls":44,"processos":27,"propostas":7,"ganhos":8}],"all|Google Ads":[{"nome":"Busca Paga","leads":559,"mqls":114,"processos":22,"propostas":5,"ganhos":3}],"Fev/26|Google Ads":[{"nome":"Busca Paga","leads":133,"mqls":40,"processos":9,"propostas":2,"ganhos":1}],"all|Meta Ads":[{"nome":"Busca Paga","leads":1299,"mqls":311,"processos":6,"propostas":1,"ganhos":3}],"Fev/26|Meta Ads":[{"nome":"Busca Paga","leads":215,"mqls":66,"processos":4,"propostas":1,"ganhos":2}],"Mar/26|all":[{"nome":"Busca Paga","leads":2490,"mqls":983,"processos":490,"propostas":89,"ganhos":31},{"nome":"Contato Direto","leads":301,"mqls":278,"processos":301,"propostas":101,"ganhos":87},{"nome":"Contato reativo de lead","leads":153,"mqls":122,"processos":153,"propostas":23,"ganhos":13},{"nome":"Reanálise Proativa","leads":153,"mqls":153,"processos":153,"propostas":14,"ganhos":8},{"nome":"Contato ativo","leads":142,"mqls":128,"processos":134,"propostas":20,"ganhos":12},{"nome":"Recompra","leads":137,"mqls":126,"processos":137,"propostas":57,"ganhos":62},{"nome":"Busca Orgânica","leads":110,"mqls":63,"processos":46,"propostas":9,"ganhos":7}],"Mar/26|Meta Ads":[{"nome":"Busca Paga","leads":877,"mqls":193,"processos":2,"propostas":0,"ganhos":1}],"Mar/26|Google Ads":[{"nome":"Busca Paga","leads":264,"mqls":48,"processos":8,"propostas":1,"ganhos":0}],"Abr/26|all":[{"nome":"Busca Paga","leads":245,"mqls":113,"processos":65,"propostas":16,"ganhos":6},{"nome":"Contato Direto","leads":100,"mqls":97,"processos":100,"processos":100,"propostas":27,"ganhos":23},{"nome":"Recompra","leads":34,"mqls":33,"processos":34,"propostas":18,"ganhos":18},{"nome":"Reanálise Proativa","leads":41,"mqls":40,"processos":41,"propostas":6,"ganhos":4},{"nome":"Contato ativo","leads":50,"mqls":42,"processos":42,"propostas":5,"ganhos":3},{"nome":"Busca Orgânica","leads":46,"mqls":24,"processos":16,"propostas":3,"ganhos":2},{"nome":"Contato reativo de lead","leads":50,"mqls":39,"processos":50,"propostas":8,"ganhos":3}],"Abr/26|Meta Ads":[{"nome":"Busca Paga","leads":207,"mqls":52,"processos":0,"propostas":0,"ganhos":0}],"Abr/26|Google Ads":[{"nome":"Busca Paga","leads":162,"mqls":26,"processos":5,"propostas":2,"ganhos":2}]};
+
+const TOP_KW = [{"kw":"Juscash","leads":51,"mqls":35,"pctMql":68.6},{"kw":"N/A","leads":27,"mqls":8,"pctMql":29.6},{"kw":"venda de rpv","leads":22,"mqls":5,"pctMql":22.7},{"kw":"venda rpv","leads":21,"mqls":6,"pctMql":28.6},{"kw":"adiantar rpv","leads":18,"mqls":4,"pctMql":22.2},{"kw":"jus cash","leads":16,"mqls":11,"pctMql":68.8},{"kw":"vender rpv","leads":15,"mqls":4,"pctMql":26.7},{"kw":"antecipação de honorários","leads":14,"mqls":9,"pctMql":64.3},{"kw":"como antecipar honorários","leads":11,"mqls":5,"pctMql":45.5},{"kw":"rpv advocacia","leads":9,"mqls":4,"pctMql":44.4},{"kw":"honorários advocatícios antecipação","leads":8,"mqls":4,"pctMql":50},{"kw":"compra de rpv","leads":7,"mqls":2,"pctMql":28.6}];
+
+const TOP_GRUPOS = [{"grupo":"[A+][BR/30-55/IG] Ramos do direito (lei e gov…","leads":781,"mqls":229,"pctMql":29.3},{"grupo":"[A+][BR/30-55/IG] Law Firm (law & legal servi…","leads":56,"mqls":24,"pctMql":42.9},{"grupo":"[BR/30-65/IG] Remarketing","leads":12,"mqls":12,"pctMql":100},{"grupo":"[A+][BR/25-55/FB] Lookalike Clientes","leads":8,"mqls":3,"pctMql":37.5}];
+
+// Dados reais extraídos do Excel — Dados Campanhas (37 linhas · validado: Leads 4756, MQLs 1678, Custo R$38.845,93, Cliques 28874, Impressões 1.100.402)
+const CAMPANHAS = [{"mes":"Jan/26","status":"Ativo","plataforma":"Meta Ads","campanha":"FA - [LeadAd] [Juscash] Rpv","impressoes":106222,"cliques":4954,"leads":1032,"mqls":312,"custo":2901.81,"cpc":0.59,"cpl":2.81,"cpMql":9.3,"pctMql":30.2},{"mes":"Jan/26","status":"Ativo","plataforma":"Meta Ads","campanha":"FA - [LeadAd] [Juscash] Honorarios","impressoes":34655,"cliques":1381,"leads":213,"mqls":58,"custo":1454.68,"cpc":1.05,"cpl":6.83,"cpMql":25.08,"pctMql":27.2},{"mes":"Jan/26","status":"Ativo","plataforma":"Google Ads","campanha":"GA - [Search] [Juscash] Rpv","impressoes":2073,"cliques":389,"leads":128,"mqls":25,"custo":1033.41,"cpc":2.66,"cpl":8.07,"cpMql":41.34,"pctMql":19.5},{"mes":"Jan/26","status":"Ativo","plataforma":"Meta Ads","campanha":"FA - [Conversion] [Juscash] Honorarios","impressoes":41001,"cliques":656,"leads":82,"mqls":56,"custo":1460.31,"cpc":2.23,"cpl":17.81,"cpMql":26.08,"pctMql":68.3},{"mes":"Jan/26","status":"Ativo","plataforma":"Google Ads","campanha":"GA - [Search] [Juscash] Institucional","impressoes":1575,"cliques":366,"leads":80,"mqls":56,"custo":1177.29,"cpc":3.22,"cpl":14.72,"cpMql":21.02,"pctMql":70.0},{"mes":"Jan/26","status":"Ativo","plataforma":"Google Ads","campanha":"GA - [Search] [Juscash] Honorarios","impressoes":1236,"cliques":211,"leads":65,"mqls":57,"custo":1231.96,"cpc":5.84,"cpl":18.95,"cpMql":21.61,"pctMql":87.7},{"mes":"Jan/26","status":"Pausado","plataforma":"Meta Ads","campanha":"FA - [Conversion] [Juscash] - Rpv","impressoes":15753,"cliques":679,"leads":54,"mqls":4,"custo":560.63,"cpc":0.83,"cpl":10.38,"cpMql":140.16,"pctMql":7.4},{"mes":"Jan/26","status":"Ativo","plataforma":"Meta Ads","campanha":"FA - [Conversion] [Juscash] - Remarketing","impressoes":12381,"cliques":140,"leads":18,"mqls":13,"custo":490.85,"cpc":3.51,"cpl":27.27,"cpMql":37.76,"pctMql":72.2},{"mes":"Jan/26","status":"0","plataforma":"Google Ads","campanha":"0","impressoes":0,"cliques":0,"leads":11,"mqls":7,"custo":0.0,"cpc":0.0,"cpl":0.0,"cpMql":0.0,"pctMql":63.6},{"mes":"Jan/26","status":"Pausado","plataforma":"Meta Ads","campanha":"FA - [Conversion] [Juscash] - Institucional","impressoes":1215,"cliques":20,"leads":1,"mqls":1,"custo":50.13,"cpc":2.51,"cpl":50.13,"cpMql":50.13,"pctMql":100.0},{"mes":"Jan/26","status":"Pausado","plataforma":"Google Ads","campanha":"search-institucional","impressoes":0,"cliques":0,"leads":0,"mqls":0,"custo":0.0,"cpc":0.0,"cpl":0.0,"cpMql":0.0,"pctMql":0.0},{"mes":"Jan/26","status":"Pausado","plataforma":"Meta Ads","campanha":"FA - [Engajamento] [Juscash] Instagram","impressoes":72228,"cliques":115,"leads":0,"mqls":0,"custo":289.19,"cpc":2.51,"cpl":0.0,"cpMql":0.0,"pctMql":0.0},{"mes":"Jan/26","status":"Ativo","plataforma":"Meta Ads","campanha":"FA - [Lead WhatsApp] - Institucional","impressoes":113980,"cliques":877,"leads":0,"mqls":0,"custo":1605.2,"cpc":1.83,"cpl":0.0,"cpMql":0.0,"pctMql":0.0},{"mes":"Fev/26","status":"Ativo","plataforma":"Meta Ads","campanha":"FA - [LeadAd] [Juscash] Rpv","impressoes":77761,"cliques":3684,"leads":774,"mqls":239,"custo":2019.18,"cpc":0.55,"cpl":2.61,"cpMql":8.45,"pctMql":30.9},{"mes":"Fev/26","status":"Ativo","plataforma":"Meta Ads","campanha":"FA - [LeadAd] [Juscash] Honorarios","impressoes":28902,"cliques":1164,"leads":178,"mqls":40,"custo":1224.69,"cpc":1.05,"cpl":6.88,"cpMql":30.62,"pctMql":22.5},{"mes":"Fev/26","status":"Ativo","plataforma":"Google Ads","campanha":"GA - [Search] [Juscash] Rpv","impressoes":1857,"cliques":367,"leads":150,"mqls":40,"custo":1002.91,"cpc":2.73,"cpl":6.69,"cpMql":25.07,"pctMql":26.7},{"mes":"Fev/26","status":"Ativo","plataforma":"Google Ads","campanha":"GA - [Search] [Juscash] Institucional","impressoes":1056,"cliques":282,"leads":75,"mqls":53,"custo":1335.73,"cpc":4.74,"cpl":17.81,"cpMql":25.2,"pctMql":70.7},{"mes":"Fev/26","status":"Ativo","plataforma":"Meta Ads","campanha":"FA - [Conversion] [Juscash] Honorarios","impressoes":33797,"cliques":568,"leads":66,"mqls":31,"custo":1462.31,"cpc":2.57,"cpl":22.16,"cpMql":47.17,"pctMql":47.0},{"mes":"Fev/26","status":"Ativo","plataforma":"Google Ads","campanha":"GA - [Pmax] [Juscash] Geral","impressoes":8989,"cliques":505,"leads":65,"mqls":16,"custo":706.21,"cpc":1.4,"cpl":10.86,"cpMql":44.14,"pctMql":24.6},{"mes":"Fev/26","status":"Ativo","plataforma":"Google Ads","campanha":"GA - [Search] [Juscash] Honorarios","impressoes":774,"cliques":155,"leads":51,"mqls":46,"custo":1201.5,"cpc":7.75,"cpl":23.56,"cpMql":26.12,"pctMql":90.2},{"mes":"Fev/26","status":"0","plataforma":"Google Ads","campanha":"0","impressoes":0,"cliques":0,"leads":27,"mqls":12,"custo":0.0,"cpc":0.0,"cpl":0.0,"cpMql":0.0,"pctMql":44.4},{"mes":"Fev/26","status":"Ativo","plataforma":"Meta Ads","campanha":"FA - [Conversion] [Juscash] - Remarketing","impressoes":13100,"cliques":145,"leads":21,"mqls":19,"custo":584.17,"cpc":4.03,"cpl":27.82,"cpMql":30.75,"pctMql":90.5},{"mes":"Fev/26","status":"Ativo","plataforma":"Meta Ads","campanha":"FA - [Lead WhatsApp] - Institucional","impressoes":91276,"cliques":740,"leads":0,"mqls":0,"custo":1327.24,"cpc":1.79,"cpl":0.0,"cpMql":0.0,"pctMql":0.0},{"mes":"Fev/26","status":"Ativo","plataforma":"Meta Ads","campanha":"[ENGAJAMENTO] [IG] [VISITANTES]","impressoes":9548,"cliques":226,"leads":0,"mqls":0,"custo":85.61,"cpc":0.38,"cpl":0.0,"cpMql":0.0,"pctMql":0.0},{"mes":"Mar/26","status":"Ativo","plataforma":"Meta Ads","campanha":"FA - [LeadAd] [Juscash] Rpv","impressoes":77607,"cliques":3456,"leads":707,"mqls":230,"custo":2133.67,"cpc":0.62,"cpl":3.02,"cpMql":9.28,"pctMql":32.5},{"mes":"Mar/26","status":"Ativo","plataforma":"Meta Ads","campanha":"FA - [LeadAd] [Juscash] Honorarios","impressoes":33934,"cliques":1269,"leads":215,"mqls":39,"custo":1348.26,"cpc":1.06,"cpl":6.27,"cpMql":34.57,"pctMql":18.1},{"mes":"Mar/26","status":"Ativo","plataforma":"Google Ads","campanha":"GA - [Pmax] [Juscash] Geral","impressoes":21393,"cliques":967,"leads":213,"mqls":54,"custo":1751.57,"cpc":1.81,"cpl":8.22,"cpMql":32.44,"pctMql":25.4},{"mes":"Mar/26","status":"Ativo","plataforma":"Google Ads","campanha":"GA - [Search] [Juscash] Rpv","impressoes":2798,"cliques":446,"leads":148,"mqls":42,"custo":1667.01,"cpc":3.74,"cpl":11.26,"cpMql":39.69,"pctMql":28.4},{"mes":"Mar/26","status":"Ativo","plataforma":"Meta Ads","campanha":"FA - [Conversion] [Juscash] Honorarios","impressoes":61585,"cliques":1143,"leads":114,"mqls":67,"custo":2173.61,"cpc":1.9,"cpl":19.07,"cpMql":32.44,"pctMql":58.8},{"mes":"Mar/26","status":"Ativo","plataforma":"Google Ads","campanha":"GA - [Search] [Juscash] Institucional","impressoes":1380,"cliques":408,"leads":102,"mqls":66,"custo":1312.55,"cpc":3.22,"cpl":12.87,"cpMql":19.89,"pctMql":64.7},{"mes":"Mar/26","status":"Ativo","plataforma":"Google Ads","campanha":"GA - [Search] [Juscash] Honorarios","impressoes":975,"cliques":155,"leads":68,"mqls":63,"custo":2016.26,"cpc":13.01,"cpl":29.65,"cpMql":32.0,"pctMql":92.6},{"mes":"Mar/26","status":"Pausado","plataforma":"Meta Ads","campanha":"FA - [Conversion] [Juscash] - Rpv","impressoes":17768,"cliques":668,"leads":66,"mqls":6,"custo":750.63,"cpc":1.12,"cpl":11.37,"cpMql":125.11,"pctMql":9.1},{"mes":"Mar/26","status":"Ativo","plataforma":"Meta Ads","campanha":"FA - [Conversion] [Juscash] - Remarketing","impressoes":14072,"cliques":140,"leads":19,"mqls":16,"custo":649.2,"cpc":4.64,"cpl":34.17,"cpMql":40.57,"pctMql":84.2},{"mes":"Mar/26","status":"0","plataforma":"Google Ads","campanha":"0","impressoes":0,"cliques":0,"leads":13,"mqls":10,"custo":0.0,"cpc":0.0,"cpl":0.0,"cpMql":0.0,"pctMql":76.9},{"mes":"Mar/26","status":"Ativo","plataforma":"Meta Ads","campanha":"FA - [Lead WhatsApp] - Institucional","impressoes":132074,"cliques":1210,"leads":0,"mqls":0,"custo":1339.91,"cpc":1.11,"cpl":0.0,"cpMql":0.0,"pctMql":0.0},{"mes":"Mar/26","status":"Ativo","plataforma":"Meta Ads","campanha":"[ENGAJAMENTO] [IG] [VISITANTES]","impressoes":26953,"cliques":551,"leads":0,"mqls":0,"custo":197.32,"cpc":0.36,"cpl":0.0,"cpMql":0.0,"pctMql":0.0},{"mes":"Mar/26","status":"Ativo","plataforma":"Meta Ads","campanha":"FA - [Visitas] [Juscash] Instagram","impressoes":40484,"cliques":837,"leads":0,"mqls":0,"custo":300.93,"cpc":0.36,"cpl":0.0,"cpMql":0.0,"pctMql":0.0}];
+
+// Nota: Abr/26 não tem dados de campanhas no Excel (apenas CRM)
+const CAMP_BY_MES = {"Jan/26":{"Meta Ads":{"custo":8812.8,"leads":1400,"mqls":444,"cliques":8822,"impressoes":397435},"Google Ads":{"custo":3442.66,"leads":284,"mqls":145,"cliques":966,"impressoes":4884}},"Fev/26":{"Meta Ads":{"custo":6703.2,"leads":1039,"mqls":329,"cliques":6527,"impressoes":254384},"Google Ads":{"custo":4246.35,"leads":368,"mqls":167,"cliques":1309,"impressoes":12676}},"Mar/26":{"Meta Ads":{"custo":8893.53,"leads":1121,"mqls":358,"cliques":9274,"impressoes":404477},"Google Ads":{"custo":6747.39,"leads":544,"mqls":235,"cliques":1976,"impressoes":26546}},"Abr/26":{}};
+
+// ─── STATE ─────────────────────────────────────────────────────────────────
+const MESES = ['Jan/26','Fev/26','Mar/26','Abr/26'];
+const MESES_LABEL = {'Jan/26':'Jan','Fev/26':'Fev','Mar/26':'Mar','Abr/26':'Abr'};
+// Consistent stage colors — used in ALL charts and funnel
+const STAGE = {
+  leads:     {color:'#002355', light:'#002355CC'},
+  mqls:      {color:'#1a5899', light:'#1a5899CC'},
+  processos: {color:'#0a7a80', light:'#0a7a80CC'},
+  propostas: {color:'#0F8B8D', light:'#0F8B8DCC'},
+  ganhos:    {color:'#10b981', light:'#10b981CC'},
+};
+const C = {teal:'#0F8B8D',navy:'#002355',amber:'#f59e0b',slate:'#64748b'};
+let charts = {};
+let campSort = {col:'custo',dir:'desc'};
+
+// ─── UTILS ─────────────────────────────────────────────────────────────────
+const n = v => Math.round(v).toLocaleString('pt-BR');
+const nBRL = v => 'R$\u00a0'+Math.round(v).toLocaleString('pt-BR');
+const pct = (a,b) => b>0 ? (a/b*100).toFixed(1)+'%' : '—';
+const pctNum = (a,b) => b>0 ? +(a/b*100).toFixed(1) : 0;
+const getFunil = (mes,plat) => FUNIL_AGG[`${mes}|${plat}`] || {leads:0,mqls:0,processos:0,propostas:0,ganhos:0};
+const getOrigens = (mes,plat) => ORIGENS_AGG[`${mes}|${plat}`] || [];
+const selMes    = () => document.getElementById('f-mes').value;
+const selPlat   = () => document.getElementById('f-plat').value;
+const selOrigem = () => document.getElementById('f-origem').value;
+
+// Funil filtrado por origem — soma across meses quando mes='all'
+function getFunilByOrigem(mes, plat, origem) {
+  if (origem === 'all') return getFunil(mes, plat);
+  const months = mes === 'all' ? MESES : [mes];
+  const r = {leads:0, mqls:0, processos:0, propostas:0, ganhos:0};
+  months.forEach(m => {
+    // Origins come from CRM, not tied to platform (except Busca Paga)
+    const list = ORIGENS_AGG[`${m}|all`] || [];
+    const entry = list.find(o => o.nome === origem);
+    if (entry) {
+      r.leads     += entry.leads     || 0;
+      r.mqls      += entry.mqls      || 0;
+      r.processos += entry.processos || 0;
+      r.propostas += entry.propostas || 0;
+      r.ganhos    += entry.ganhos    || 0;
+    }
+  });
+  return r;
+}
+
+
+function rag(val, g, a) {
+  return val>=g ? 'rag-g' : val>=a ? 'rag-a' : 'rag-r';
+}
+function setRag(id, cls) {
+  const el=document.getElementById(id);
+  if(el) { el.className='rag '+cls; }
+}
+
+// ─── KPIs ──────────────────────────────────────────────────────────────────
+function updateKPIs(f, mes, plat, origem) {
+  document.getElementById('kpi-leads').textContent = n(f.leads);
+  document.getElementById('kpi-mqls').textContent = n(f.mqls);
+  document.getElementById('kpi-proc').textContent = n(f.processos);
+  document.getElementById('kpi-prop').textContent = n(f.propostas);
+  document.getElementById('kpi-ganhos').textContent = n(f.ganhos);
+  document.getElementById('kpi-leads-r').textContent = 'período selecionado';
+  document.getElementById('kpi-mqls-r').textContent = pct(f.mqls,f.leads)+' dos leads';
+  document.getElementById('kpi-proc-r').textContent = pct(f.processos,f.mqls)+' dos MQLs';
+  document.getElementById('kpi-prop-r').textContent = pct(f.propostas,f.processos)+' dos processos';
+  document.getElementById('kpi-ganhos-r').textContent = pct(f.ganhos,f.propostas)+' das propostas';
+
+  // RAG — thresholds calibrated to period baseline
+  const lmPct = pctNum(f.mqls,f.leads);
+  const mpPct = pctNum(f.processos,f.mqls);
+  const pgPct = pctNum(f.ganhos,f.propostas);
+  setRag('rag-leads','rag-g'); // leads sempre ok (é o topo)
+  setRag('rag-mqls',  rag(lmPct, 60, 45));  // Lead→MQL: verde≥60%, amarelo≥45%
+  setRag('rag-proc',  rag(mpPct, 78, 60));  // MQL→Proc: verde≥78%, amarelo≥60%
+  setRag('rag-prop',  rag(pctNum(f.propostas,f.processos), 25, 15));
+  setRag('rag-ganhos',rag(pgPct, 70, 50));  // Prop→Ganho: verde≥70%, amarelo≥50%
+
+  // Financeiro — agrega dados de CAMPANHAS (sem filtro de origem — campanhas não têm origem CRM)
+  const campFilt = CAMPANHAS.filter(c=>(mes==='all'||c.mes===mes)&&(plat==='all'||c.plataforma===plat));
+  const origemNote = origem!=='all' ? ` · funil filtrado por "${origem}"` : '';
+  const invest   = campFilt.reduce((s,c)=>s+c.custo,0);
+  const cliques  = campFilt.reduce((s,c)=>s+c.cliques,0);
+  const paidLeads= campFilt.reduce((s,c)=>s+c.leads,0);
+  const paidMqls = campFilt.reduce((s,c)=>s+c.mqls,0);
+  const cpc = cliques>0   ? invest/cliques   : 0;
+  const cpl = paidLeads>0 ? invest/paidLeads : 0;
+  const cmql= paidMqls>0  ? invest/paidMqls  : 0;
+  const cac = f.ganhos>0  ? invest/f.ganhos  : 0;
+
+  const fmt2 = v => v>0 ? nBRL(v) : '—';
+  document.getElementById('kpi-invest').textContent = invest>0 ? nBRL(invest) : '—';
+  document.getElementById('kpi-invest-r').textContent = (mes==='all' ? 'Jan–Mar 2026 · Meta + Google' : 'mês selecionado')+origemNote;
+  document.getElementById('kpi-cpc').textContent = fmt2(cpc);
+  document.getElementById('kpi-cpc-r').textContent = cliques>0 ? `${n(cliques)} cliques no período` : '—';
+  document.getElementById('kpi-cpl').textContent = fmt2(cpl);
+  document.getElementById('kpi-cpl-r').textContent = paidLeads>0 ? `${n(paidLeads)} leads pagos` : '—';
+  document.getElementById('kpi-mql').textContent = fmt2(cmql);
+  document.getElementById('kpi-mql-r').textContent = paidMqls>0 ? `${n(paidMqls)} MQLs · mídia paga` : '—';
+  document.getElementById('kpi-cac').textContent = fmt2(cac);
+  document.getElementById('kpi-cac-r').textContent = cac>0 ? `${n(f.ganhos)} ganhos no período` : 'sem ganhos no filtro';
+
+  // Alcance — impressões, cliques, CTR
+  const impressoes = campFilt.reduce((s,c)=>s+c.impressoes,0);
+  const ctr = impressoes>0 ? (cliques/impressoes*100) : 0;
+  document.getElementById('kpi-impr').textContent = impressoes>0 ? n(impressoes) : '—';
+  document.getElementById('kpi-impr-r').textContent = impressoes>0 ? `${(impressoes/1000).toFixed(0)}k impressões · mídia paga` : '—';
+  document.getElementById('kpi-clicks').textContent = cliques>0 ? n(cliques) : '—';
+  document.getElementById('kpi-clicks-r').textContent = cliques>0 ? `de ${n(impressoes)} impressões` : '—';
+  document.getElementById('kpi-ctr').textContent = ctr>0 ? ctr.toFixed(2)+'%' : '—';
+  document.getElementById('kpi-ctr-r').textContent = ctr>0 ? (ctr>=2 ? '✅ Acima de 2% (bom)' : ctr>=1 ? '⚠️ Entre 1–2% (ok)' : '🔴 Abaixo de 1%') : '—';
+}
+
+// ─── INSIGHT ───────────────────────────────────────────────────────────────
+function updateInsight(mes, origem) {
+  const box = document.getElementById('insight-box');
+  const banner = document.getElementById('abr-banner-wrap');
+
+  const banners = [];
+  if (mes==='Abr/26') banners.push(`<div class="abr-banner">⚠️ <b>Dados parciais:</b> Abril/26 ainda em andamento — números incompletos, especialmente ganhos (ciclo de fechamento leva 2–4 semanas). Compare com cautela.</div>`);
+  if (origem!=='all') banners.push(`<div class="abr-banner" style="background:#eff6ff;border:1px solid #93c5fd;color:#1e3a5f">ℹ️ <b>Atenção — fontes distintas:</b> Funil filtrado por origem "<b>${origem}</b>" usa dados do CRM. Cards financeiros e tabela de campanhas usam dados das plataformas (Meta/Google) sem filtro de origem — divergências são esperadas.</div>`);
+  banner.innerHTML = banners.join('');
+
+  if (origem==='Recompra') {
+    box.innerHTML=`<div class="insight"><div class="insight-title">⭐ Canal: Recompra</div><div class="insight-body">Recompra é o canal de <strong>maior taxa de conversão</strong> (~48% lead→ganho) com custo zero de aquisição de mídia. Altamente sub-explorado vs Busca Paga. Aumentar ações de recompra pode ter o melhor ROI do portfolio.</div></div>`;
+  } else if (mes==='all'||mes==='Mar/26') {
+    box.innerHTML=`<div class="insight"><div class="insight-title">💡 Anomalia Detectada: Março 2026</div><div class="insight-body">Março teve o <strong>maior volume de leads (3.617)</strong> e MQLs (1.922), mas apenas <strong>230 ganhos</strong> — pior taxa final do período (6,4% dos leads vs 14,2% em Fev). Hipótese: aumento de budget trouxe leads de menor qualidade. <strong>Recompra</strong> (48% conversão) é canal sub-explorado frente a Busca Paga (2,1%).</div></div>`;
+  } else { box.innerHTML=''; }
+}
+
+// ─── FUNIL VISUAL ──────────────────────────────────────────────────────────
+function updateFunil(f) {
+  const steps=[
+    {label:'Leads',    val:f.leads,    color:STAGE.leads.color},
+    {label:'MQLs',     val:f.mqls,     color:STAGE.mqls.color},
+    {label:'Processos',val:f.processos,color:STAGE.processos.color},
+    {label:'Propostas',val:f.propostas,color:STAGE.propostas.color},
+    {label:'Ganhos',   val:f.ganhos,   color:STAGE.ganhos.color},
+  ];
+  const insets=[0,6,12,18,24];
+  const totalPct=f.leads>0?(f.ganhos/f.leads*100).toFixed(1)+'%':'—';
+
+  // Funnel steps
+  let stepsHtml='<div class="funnel-steps">';
+  steps.forEach((s,i)=>{
+    const ti=insets[i], bi=insets[i+1]??ti+6;
+    const clip=`polygon(${ti}% 0%,${100-ti}% 0%,${100-bi}% 100%,${bi}% 100%)`;
+    const pad=`calc(${ti+2}% + 12px)`;
+    const nextStep=steps[i+1];
+    const badge=nextStep?`<div class="funnel-badge">${pct(nextStep.val,s.val)}</div>`:'';
+    stepsHtml+=`<div class="funnel-step" style="z-index:${steps.length-i}">
+      <div class="funnel-bg" style="background:${s.color};clip-path:${clip}"></div>
+      <div class="funnel-text" style="padding-left:${pad};padding-right:${pad}">
+        <span class="funnel-label">${s.label}</span>
+        <span class="funnel-val">${n(s.val)}</span>
+      </div>${badge}</div>`;
+  });
+  stepsHtml+='</div>';
+
+  // Side arrow
+  const arrowHtml=`<div class="funnel-arrow-col">
+    <div class="funnel-arrow-line"></div>
+    <div class="funnel-arrow-badge">${totalPct}<br><span style="font-size:9px;opacity:.85">ganhos</span></div>
+    <div class="funnel-arrow-line"></div>
+    <div class="funnel-arrow-head"></div>
+    <div class="funnel-arrow-label">leads →<br>ganhos</div>
+  </div>`;
+
+  document.getElementById('funil-visual').innerHTML=`<div class="funnel-outer">${stepsHtml}${arrowHtml}</div>`;
+}
+
+// ─── ORIGEM CHART ──────────────────────────────────────────────────────────
+let origemEscalaLog = false;
+function updateOrigemChart(mes,plat,origem) {
+  const origens=getOrigens(mes,plat);
+  if(!origens.length){if(charts.origem){charts.origem.destroy();delete charts.origem;}document.getElementById('c-origem').parentElement.innerHTML='<div class="no-data">Sem dados para este filtro</div>';return;}
+  const labels=origens.map(o=>o.nome);
+  const datasets=[
+    {label:'Leads',    data:origens.map(o=>o.leads),    backgroundColor:STAGE.leads.light,    borderRadius:3},
+    {label:'MQLs',     data:origens.map(o=>o.mqls),     backgroundColor:STAGE.mqls.light,     borderRadius:3},
+    {label:'Processos',data:origens.map(o=>o.processos),backgroundColor:STAGE.processos.light,borderRadius:3},
+    {label:'Ganhos',   data:origens.map(o=>o.ganhos),   backgroundColor:STAGE.ganhos.light,   borderRadius:3},
+  ];
+  if(charts.origem){
+    charts.origem.data.labels=labels;
+    charts.origem.data.datasets.forEach((d,i)=>d.data=datasets[i].data);
+    charts.origem.options.scales.x.type = origemEscalaLog ? 'logarithmic' : 'linear';
+    charts.origem.update('none');
+    return;
+  }
+  charts.origem=new Chart(document.getElementById('c-origem').getContext('2d'),{
+    type:'bar',
+    data:{labels,datasets},
+    options:{
+      indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'top',labels:{usePointStyle:true,padding:10,font:{size:11}}}},
+      scales:{
+        x:{
+          type:origemEscalaLog?'logarithmic':'linear',
+          beginAtZero:true,
+          grid:{color:'#f1f5f9'},
+          ticks:{callback:v=>v>=1000?Math.round(v/1000)+'k':v}
+        },
+        y:{grid:{display:false}}
+      }
+    }
+  });
+}
+function toggleEscalaOrigem(){
+  origemEscalaLog=!origemEscalaLog;
+  document.getElementById('escala-toggle').textContent=origemEscalaLog?'escala linear':'escala log';
+  if(charts.origem){
+    charts.origem.options.scales.x.type=origemEscalaLog?'logarithmic':'linear';
+    charts.origem.update();
+  }
+}
+
+// ─── MES CHART ─────────────────────────────────────────────────────────────
+function updateMesChart(plat, origem) {
+  const labels=MESES.map(m=>m+((m==='Abr/26')?' *':''));
+  const get=(k)=>MESES.map(m=>getFunilByOrigem(m,plat,origem)[k]);
+  const leadsData=get('leads'), mqlsData=get('mqls'), ganhosData=get('ganhos');
+  // Ganho % over leads for line axis
+  const ganhoPct=MESES.map((_,i)=>leadsData[i]>0?+(ganhosData[i]/leadsData[i]*100).toFixed(1):0);
+  const datasets=[
+    {type:'bar', label:'Leads', data:leadsData, backgroundColor:STAGE.leads.color+'99', borderColor:STAGE.leads.color, borderWidth:1, borderRadius:4, yAxisID:'y'},
+    {type:'bar', label:'MQLs',  data:mqlsData,  backgroundColor:STAGE.mqls.color+'99',  borderColor:STAGE.mqls.color,  borderWidth:1, borderRadius:4, yAxisID:'y'},
+    {type:'line',label:'% Leads→Ganho', data:ganhoPct, borderColor:STAGE.ganhos.color, backgroundColor:'transparent', borderWidth:2.5, pointRadius:5, tension:.4, yAxisID:'y2', borderDash:[]},
+  ];
+  if(charts.mes){
+    charts.mes.data.labels=labels;
+    charts.mes.data.datasets.forEach((d,i)=>d.data=datasets[i].data);
+    charts.mes.update('none');return;
+  }
+  charts.mes=new Chart(document.getElementById('c-mes').getContext('2d'),{type:'bar',data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{usePointStyle:true,padding:10,font:{size:11}}},tooltip:{mode:'index',intersect:false}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,grid:{color:'#f1f5f9'},ticks:{maxTicksLimit:6}},y2:{beginAtZero:true,position:'right',grid:{display:false},ticks:{callback:v=>v+'%',maxTicksLimit:5}}}}});
+}
+
+// ─── TAXA CHART ────────────────────────────────────────────────────────────
+function updateTaxaChart(plat, origem) {
+  const calc=(m,a,b)=>{const f=getFunilByOrigem(m,plat,origem);return f[b]>0?+(f[a]/f[b]*100).toFixed(1):0;};
+  const datasets=[
+    {label:'Lead→MQL %',      data:MESES.map(m=>calc(m,'mqls','leads')),      borderColor:STAGE.mqls.color,      backgroundColor:STAGE.mqls.color+'18',fill:true, tension:.4,borderWidth:2,pointRadius:4},
+    {label:'MQL→Processo %',  data:MESES.map(m=>calc(m,'processos','mqls')),  borderColor:STAGE.processos.color, fill:false,tension:.4,borderWidth:2,pointRadius:4},
+    {label:'Proposta→Ganho %',data:MESES.map(m=>calc(m,'ganhos','propostas')),borderColor:STAGE.ganhos.color,    fill:false,tension:.4,borderWidth:2,pointRadius:4,borderDash:[5,3]},
+  ];
+  if(charts.taxa){charts.taxa.data.datasets.forEach((d,i)=>d.data=datasets[i].data);charts.taxa.update('none');return;}
+  charts.taxa=new Chart(document.getElementById('c-taxa').getContext('2d'),{type:'line',data:{labels:MESES,datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{usePointStyle:true,padding:10,font:{size:11}}}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,max:120,grid:{color:'#f1f5f9'},ticks:{callback:v=>v+'%'}}}}});
+}
+
+// ─── INVEST + CPL CHARTS ───────────────────────────────────────────────────
+function updateInvestCharts(mes, plat) {
+  // Investment bars (stacked Meta + Google), filtered by plat
+  const metaC = MESES.map(m => plat==='Google Ads' ? 0 : (CAMP_BY_MES[m]['Meta Ads']?.custo||0));
+  const googC = MESES.map(m => plat==='Meta Ads'   ? 0 : (CAMP_BY_MES[m]['Google Ads']?.custo||0));
+
+  // Total leads from FUNIL_AGG (all channels, respects plat filter)
+  const leadsLine = MESES.map(m => getFunil(m, plat).leads);
+
+  // Combined CPL and CPMql from CAMP_BY_MES for selected plat
+  const platsArr = plat==='all' ? ['Meta Ads','Google Ads'] : [plat];
+  const cplLine  = MESES.map(m => {
+    const spend = platsArr.reduce((s,p)=>s+(CAMP_BY_MES[m]?.[p]?.custo||0),0);
+    const leads = platsArr.reduce((s,p)=>s+(CAMP_BY_MES[m]?.[p]?.leads||0),0);
+    return leads>0 ? +(spend/leads).toFixed(2) : 0;
+  });
+  const cpMqlLine = MESES.map(m => {
+    const spend = platsArr.reduce((s,p)=>s+(CAMP_BY_MES[m]?.[p]?.custo||0),0);
+    const mqls  = platsArr.reduce((s,p)=>s+(CAMP_BY_MES[m]?.[p]?.mqls||0),0);
+    return mqls>0 ? +(spend/mqls).toFixed(2) : 0;
+  });
+
+  // Highlight selected month with full opacity; dim others
+  const alphaBar = m => mes==='all'||m===mes ? 'EE' : '44';
+  const mC  = MESES.map(m => metaC[MESES.indexOf(m)]);
+  const gC  = MESES.map(m => googC[MESES.indexOf(m)]);
+  const labels = MESES.map(m => m+(m==='Abr/26'?' *':''));
+
+  if(charts.invest){
+    charts.invest.data.labels = labels;
+    charts.invest.data.datasets[0].data = mC;
+    charts.invest.data.datasets[0].backgroundColor = MESES.map(m=>C.navy+alphaBar(m));
+    charts.invest.data.datasets[1].data = gC;
+    charts.invest.data.datasets[1].backgroundColor = MESES.map(m=>C.teal+alphaBar(m));
+    charts.invest.data.datasets[2].data = leadsLine;
+    charts.invest.data.datasets[3].data = cplLine;
+    charts.invest.data.datasets[4].data = cpMqlLine;
+    charts.invest.update('none');
+  } else {
+    charts.invest = new Chart(document.getElementById('c-invest').getContext('2d'),{
+      type:'bar',
+      data:{labels, datasets:[
+        {type:'bar',  label:'Meta Ads (R$)',    data:mC,       backgroundColor:MESES.map(m=>C.navy+alphaBar(m)), borderRadius:4, yAxisID:'y',  stack:'inv', order:3},
+        {type:'bar',  label:'Google Ads (R$)',  data:gC,       backgroundColor:MESES.map(m=>C.teal+alphaBar(m)), borderRadius:4, yAxisID:'y',  stack:'inv', order:2},
+        {type:'line', label:'Leads totais',     data:leadsLine,borderColor:'#f59e0b',backgroundColor:'#f59e0b18',fill:true, tension:.4,borderWidth:2,pointRadius:5, yAxisID:'y',  borderDash:[4,2], order:1},
+        {type:'line', label:'CPL médio (R$)',   data:cplLine,  borderColor:'#10b981',backgroundColor:'transparent',fill:false,tension:.4,borderWidth:2.5,pointRadius:5, yAxisID:'y2', order:0},
+        {type:'line', label:'CPMql médio (R$)', data:cpMqlLine,borderColor:'#8b5cf6',backgroundColor:'transparent',fill:false,tension:.4,borderWidth:2.5,pointRadius:5, yAxisID:'y2',borderDash:[5,3], order:0},
+      ]},
+      options:{responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{position:'top',labels:{usePointStyle:true,padding:10,font:{size:11}}},tooltip:{mode:'index',intersect:false,callbacks:{label:ctx=>{const ds=ctx.dataset;const v=ctx.parsed.y;if(ds.yAxisID==='y2')return `${ds.label}: R$${v.toFixed(2)}`;if(ds.label==='Leads totais')return `${ds.label}: ${Math.round(v).toLocaleString('pt-BR')}`;return `${ds.label}: R$${Math.round(v/1000)}k`;}}}},
+        scales:{
+          x:{grid:{display:false}},
+          y:{beginAtZero:true,grid:{color:'#f1f5f9'},ticks:{callback:v=>v>=1000?'R$'+Math.round(v/1000)+'k':v,maxTicksLimit:6},title:{display:true,text:'R$ Invest · Leads',font:{size:10},color:'#6b7280'}},
+          y2:{position:'right',beginAtZero:true,grid:{display:false},ticks:{callback:v=>'R$'+v,maxTicksLimit:6},title:{display:true,text:'CPL / CPMql',font:{size:10},color:'#6b7280'}}
+        }
+      }
+    });
+  }
+
+  // CPL vs CPMql per platform (detail chart)
+  const metaL   = MESES.map(m => CAMP_BY_MES[m]['Meta Ads']?.leads||0);
+  const googL   = MESES.map(m => CAMP_BY_MES[m]['Google Ads']?.leads||0);
+  const metaCPL = MESES.map((m,i) => metaL[i]>0?+(metaC[i]/metaL[i]).toFixed(2):0);
+  const googCPL = MESES.map((m,i) => googL[i]>0?+(googC[i]/googL[i]).toFixed(2):0);
+  const metaCPMql = MESES.map(m=>{const d=CAMP_BY_MES[m]['Meta Ads'];return d&&d.mqls>0?+(d.custo/d.mqls).toFixed(2):0;});
+  const googCPMql = MESES.map(m=>{const d=CAMP_BY_MES[m]['Google Ads'];return d&&d.mqls>0?+(d.custo/d.mqls).toFixed(2):0;});
+  const mCPL  = plat==='Google Ads'?[]:metaCPL;
+  const mCPMql= plat==='Google Ads'?[]:metaCPMql;
+  const gCPL  = plat==='Meta Ads'  ?[]:googCPL;
+  const gCPMql= plat==='Meta Ads'  ?[]:googCPMql;
+  if(charts.cpl){
+    charts.cpl.data.datasets[0].data=mCPL;
+    charts.cpl.data.datasets[1].data=mCPMql;
+    charts.cpl.data.datasets[2].data=gCPL;
+    charts.cpl.data.datasets[3].data=gCPMql;
+    charts.cpl.update('none');
+  } else {
+    charts.cpl=new Chart(document.getElementById('c-cpl').getContext('2d'),{type:'line',data:{labels:MESES,datasets:[
+      {label:'Meta CPL',    data:mCPL,   borderColor:STAGE.leads.color,    backgroundColor:STAGE.leads.color+'18',    fill:true, tension:.4,borderWidth:2,pointRadius:4},
+      {label:'Meta CPMql',  data:mCPMql, borderColor:STAGE.leads.color,    backgroundColor:'transparent',fill:false,tension:.4,borderWidth:2,pointRadius:4,borderDash:[5,3]},
+      {label:'Google CPL',  data:gCPL,   borderColor:STAGE.processos.color, backgroundColor:STAGE.processos.color+'18',fill:true, tension:.4,borderWidth:2,pointRadius:4},
+      {label:'Google CPMql',data:gCPMql, borderColor:STAGE.processos.color, backgroundColor:'transparent',fill:false,tension:.4,borderWidth:2,pointRadius:4,borderDash:[5,3]},
+    ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{usePointStyle:true,padding:8,font:{size:10}}},tooltip:{mode:'index',intersect:false}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,grid:{color:'#f1f5f9'},ticks:{callback:v=>'R$'+v}}}}});
+  }
+}
+
+// ─── CONV + MQL CANAL CHARTS ───────────────────────────────────────────────
+function updateConvCharts(mes, plat, origem) {
+  const origens = getOrigens(mes, plat);
+  if(!origens.length) {
+    ['c-conv','c-mql-canal'].forEach(id=>{const el=document.getElementById(id);if(el)el.parentElement.innerHTML='<div class="no-data">Sem dados</div>';});
+    return;
+  }
+  // Sort by ganho % desc for conv chart
+  const sorted=[...origens].filter(o=>o.leads>0).sort((a,b)=>pctNum(b.ganhos,b.leads)-pctNum(a.ganhos,a.leads));
+  const convLabels=sorted.map(o=>o.nome);
+  const convData=sorted.map(o=>pctNum(o.ganhos,o.leads));
+  const convColors=sorted.map(o=>{
+    if(origem!=='all'&&o.nome===origem) return '#f59e0b'; // highlight selected
+    const v=pctNum(o.ganhos,o.leads);return v>=30?STAGE.ganhos.color:v>=15?C.amber:STAGE.mqls.color;
+  });
+
+  if(charts.conv){
+    charts.conv.data.labels=convLabels;
+    charts.conv.data.datasets[0].data=convData;
+    charts.conv.data.datasets[0].backgroundColor=convColors;
+    charts.conv.update('none');
+  } else {
+    charts.conv=new Chart(document.getElementById('c-conv').getContext('2d'),{type:'bar',data:{labels:convLabels,datasets:[{label:'% Lead→Ganho',data:convData,backgroundColor:convColors,borderRadius:4}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.parsed.x.toFixed(1)}% conversão (${sorted[c.dataIndex].ganhos} ganhos / ${sorted[c.dataIndex].leads} leads)`}}},scales:{x:{beginAtZero:true,grid:{color:'#f1f5f9'},ticks:{callback:v=>v+'%'},max:Math.max(...convData)*1.3||10},y:{grid:{display:false}}}}});
+  }
+
+  // MQL % per canal
+  const mqlSorted=[...origens].filter(o=>o.leads>0).sort((a,b)=>pctNum(b.mqls,b.leads)-pctNum(a.mqls,a.leads));
+  const mqlLabels=mqlSorted.map(o=>o.nome);
+  const mqlData=mqlSorted.map(o=>pctNum(o.mqls,o.leads));
+  const mqlColors=mqlSorted.map(o=>{const v=pctNum(o.mqls,o.leads);return v>=85?STAGE.mqls.color:v>=70?C.amber:STAGE.leads.color;});
+
+  if(charts.mqlCanal){
+    charts.mqlCanal.data.labels=mqlLabels;
+    charts.mqlCanal.data.datasets[0].data=mqlData;
+    charts.mqlCanal.data.datasets[0].backgroundColor=mqlColors;
+    charts.mqlCanal.update('none');
+  } else {
+    charts.mqlCanal=new Chart(document.getElementById('c-mql-canal').getContext('2d'),{type:'bar',data:{labels:mqlLabels,datasets:[{label:'% Lead→MQL',data:mqlData,backgroundColor:mqlColors,borderRadius:4}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.parsed.x.toFixed(1)}% são MQLs (${mqlSorted[c.dataIndex].mqls} de ${mqlSorted[c.dataIndex].leads})`}}},scales:{x:{beginAtZero:true,grid:{color:'#f1f5f9'},ticks:{callback:v=>v+'%'},max:Math.min(Math.max(...mqlData)*1.2,110)||50},y:{grid:{display:false}}}}});
+  }
+}
+
+// ─── UTM TABLES ────────────────────────────────────────────────────────────
+function renderUTM() {
+  const maxLeadsKW=TOP_KW[0]?.leads||1;
+  document.getElementById('tb-kw').innerHTML=TOP_KW.map(k=>{
+    const isHigh=k.pctMql>=50;
+    return `<tr>
+      <td>${isHigh?'<span class="pill pill-best">🏅 branded</span> ':''}<span style="font-size:12px">${k.kw}</span></td>
+      <td style="text-align:right;font-weight:600">${k.leads}</td>
+      <td style="text-align:right">${k.mqls}</td>
+      <td><div class="bar-cell"><div class="bar-bg"><div class="bar-fill" style="width:${Math.min(k.pctMql,100)}%;background:${k.pctMql>=50?'#0F8B8D':'#3b82f6'}"></div></div><span style="font-size:11px;font-weight:700;color:${k.pctMql>=50?'#0F8B8D':'#374151'}">${k.pctMql}%</span></div></td>
+    </tr>`;
+  }).join('');
+
+  const maxLeadsG=TOP_GRUPOS[0]?.leads||1;
+  document.getElementById('tb-grupos').innerHTML=TOP_GRUPOS.map(g=>{
+    return `<tr>
+      <td style="font-size:11px;max-width:220px;overflow:hidden;text-overflow:ellipsis" title="${g.grupo}">${g.grupo}</td>
+      <td style="text-align:right;font-weight:600">${g.leads}</td>
+      <td style="text-align:right">${g.mqls}</td>
+      <td><div class="bar-cell"><div class="bar-bg"><div class="bar-fill" style="width:${Math.min(g.pctMql,100)}%;background:${g.pctMql>=50?'#0F8B8D':'#002355'}"></div></div><span style="font-size:11px;font-weight:700;color:${g.pctMql>=50?'#0F8B8D':'#374151'}">${g.pctMql}%</span></div></td>
+    </tr>`;
+  }).join('');
+}
+
+// ─── CAMPANHAS TABLE ───────────────────────────────────────────────────────
+const campStatusLabel = c => {
+  if (c.status==='Ativo')   return {cls:'st-g', txt:'● Ativo'};
+  if (c.status==='Pausado') return {cls:'st-a', txt:'⏸ Pausado'};
+  return {cls:'st-n', txt:'—'};
+};
+
+function renderCamp() {
+  const mes=selMes(), plat=selPlat();
+  let data=CAMPANHAS.filter(c=>(mes==='all'||c.mes===mes)&&(plat==='all'||c.plataforma===plat));
+  data=[...data].sort((a,b)=>{const av=a[campSort.col],bv=b[campSort.col];return campSort.dir==='desc'?(bv>av?1:-1):(av>bv?1:-1);});
+
+  // Update header sort indicators
+  ['status','plataforma','campanha','impressoes','cpc','cliques','leads','cpl','mqls','cpMql','pctMql','custo'].forEach(k=>{
+    const el=document.getElementById('sh-'+k);
+    if(!el) return;
+    el.className=el.className.replace(/\s*sort-(asc|desc)/g,'');
+    if(campSort.col===k) el.className+=' sort-'+campSort.dir;
+  });
+
+  if (!data.length) {
+    document.getElementById('tb-camp').innerHTML='<tr><td colspan="12" style="text-align:center;padding:24px;color:var(--muted);font-size:13px">Sem campanhas para este filtro</td></tr>';
+    document.getElementById('tf-camp').innerHTML='';
+    return;
+  }
+
+  const tot = data.reduce((s,c)=>({
+    impressoes: s.impressoes+c.impressoes,
+    cliques:    s.cliques+c.cliques,
+    custo:      s.custo+c.custo,
+    leads:      s.leads+c.leads,
+    mqls:       s.mqls+c.mqls,
+  }),{impressoes:0,cliques:0,custo:0,leads:0,mqls:0});
+
+  const nR2 = v => v>0 ? 'R$\u00a0'+v.toFixed(2) : '—';
+  const totCpc  = tot.cliques>0   ? nR2(tot.custo/tot.cliques)  : '—';
+  const totCpl  = tot.leads>0     ? nBRL(tot.custo/tot.leads)   : '—';
+  const totCpMql= tot.mqls>0      ? nBRL(tot.custo/tot.mqls)    : '—';
+  const totPct  = tot.leads>0     ? (tot.mqls/tot.leads*100).toFixed(1)+'%' : '—';
+  const pctColor= p => p>=50?'#10b981':p>=20?'#f59e0b':'#ef4444';
+
+  document.getElementById('tb-camp').innerHTML = data.map(c=>{
+    const st = campStatusLabel(c);
+    const pBar = Math.min(c.pctMql, 100);
+    const pc   = pctColor(c.pctMql);
+    return `<tr>
+      <td class="sc1 td-left">
+        <span class="st ${st.cls}">${st.txt}</span>
+        <span class="st-mes">${c.mes}</span>
+      </td>
+      <td class="sc2 td-left"><span class="pill ${c.plataforma==='Meta Ads'?'pill-meta':'pill-google'}">${c.plataforma==='Meta Ads'?'Meta':'Google'}</span></td>
+      <td class="sc3 td-left" style="font-size:11px;overflow:hidden;text-overflow:ellipsis" title="${c.campanha}">${c.campanha}</td>
+      <td>${c.impressoes>0?n(c.impressoes):'—'}</td>
+      <td style="color:var(--navy)">${c.cpc>0?'R$\u00a0'+c.cpc.toFixed(2):'—'}</td>
+      <td>${c.cliques>0?n(c.cliques):'—'}</td>
+      <td style="font-weight:700;color:var(--teal)">${c.leads>0?c.leads:'—'}</td>
+      <td style="color:#0a7a80">${c.cpl>0?'R$\u00a0'+c.cpl.toFixed(2):'—'}</td>
+      <td>${c.mqls>0?c.mqls:'—'}</td>
+      <td style="color:var(--navy)">${c.cpMql>0?'R$\u00a0'+c.cpMql.toFixed(2):'—'}</td>
+      <td><div class="pct-wrap"><div class="pct-bar"><div class="pct-fill" style="width:${pBar}%;background:${pc}"></div></div><span style="font-size:11px;font-weight:700;color:${pc};min-width:34px">${c.pctMql}%</span></div></td>
+      <td style="font-weight:600">${nBRL(c.custo)}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('tf-camp').innerHTML = `<tr>
+    <td class="sc1 td-left" colspan="3" style="font-size:10px;letter-spacing:.05em">TOTAL&nbsp;·&nbsp;${data.length} campanhas</td>
+    <td>${n(tot.impressoes)}</td>
+    <td>${totCpc}</td>
+    <td>${n(tot.cliques)}</td>
+    <td style="color:var(--teal)">${n(tot.leads)}</td>
+    <td>${totCpl}</td>
+    <td>${n(tot.mqls)}</td>
+    <td>${totCpMql}</td>
+    <td>${totPct}</td>
+    <td>${nBRL(tot.custo)}</td>
+  </tr>`;
+}
+
+function sortCamp(col){
+  if(campSort.col===col) campSort.dir=campSort.dir==='desc'?'asc':'desc';
+  else{campSort.col=col;campSort.dir='desc';}
+  renderCamp();
+}
+
+// ─── MAIN UPDATE ───────────────────────────────────────────────────────────
+function update() {
+  const mes=selMes(), plat=selPlat(), origem=selOrigem();
+  const f=getFunilByOrigem(mes, plat, origem);
+  updateKPIs(f, mes, plat, origem);
+  updateInsight(mes, origem);
+  updateFunil(f);
+  updateOrigemChart(mes, plat, origem);
+  updateConvCharts(mes, plat, origem);
+  updateMesChart(plat, origem);
+  updateTaxaChart(plat, origem);
+  updateInvestCharts(mes, plat);
+  renderCamp();
+}
+
+// ─── TAB NAVIGATION ────────────────────────────────────────────────────────
+function switchTab(tabName, btn) {
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+tabName).classList.add('active');
+  btn.classList.add('active');
+  if(tabName==='analise') renderFunilCanal();
+}
+
+// ─── FUNIL COMPLETO POR CANAL ──────────────────────────────────────────────
+function renderFunilCanal() {
+  const origens = getOrigens('all', 'all');
+  if (!origens.length) { document.getElementById('tb-funil-canal').innerHTML='<tr><td colspan="11" style="text-align:center;padding:20px;color:var(--muted)">Sem dados</td></tr>'; return; }
+
+  const rows = origens.map(o => {
+    const pLM = o.leads>0 ? (o.mqls/o.leads*100).toFixed(1) : 0;
+    const pMP = o.mqls>0  ? (o.processos/o.mqls*100).toFixed(1) : 0;
+    const pPP = o.processos>0 ? (o.propostas/o.processos*100).toFixed(1) : 0;
+    const pPG = o.propostas>0 ? (o.ganhos/o.propostas*100).toFixed(1) : 0;
+    const pLG = o.leads>0 ? (o.ganhos/o.leads*100).toFixed(1) : 0;
+    const cls = o => pLG >= 30 ? 'pct-hi' : pLG >= 10 ? 'pct-md' : 'pct-lo';
+    return `<tr${pLG>=30 ? ' class="best"' : ''}>
+      <td>${o.nome}</td>
+      <td>${n(o.leads)}</td>
+      <td>${n(o.mqls)}</td><td><span class="pct-chip pct-md">${pLM}%</span></td>
+      <td>${n(o.processos)}</td><td><span class="pct-chip pct-md">${pMP}%</span></td>
+      <td>${n(o.propostas)}</td><td><span class="pct-chip pct-md">${pPP}%</span></td>
+      <td>${n(o.ganhos)}</td><td><span class="pct-chip pct-md">${pPG}%</span></td>
+      <td style="font-weight:700"><span class="pct-chip ${cls()}">${pLG}%</span></td>
+    </tr>`;
+  }).join('');
+  document.getElementById('tb-funil-canal').innerHTML = rows;
+}
+
+// ─── INIT ──────────────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded',()=>{renderUTM();update();});
+</script>
+</body>
+</html>

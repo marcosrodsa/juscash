@@ -1,0 +1,95 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --teal:        #0F8B8D;
+  --teal-light:  #17A39E;
+  --teal-dark:   #076B6D;
+  --white:       #FFFFFF;
+  --bg-light:    #F8FAFB;
+  --text-dark:   #1A1F2E;
+  --text-muted:  #6B7280;
+  --border:      #E5E7EB;
+  --glass-bg:    rgba(255,255,255,0.95);
+  --glass-border: rgba(15,139,141,0.15);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: var(--white);
+  color: var(--text-dark);
+  overflow-x: hidden;
+}
+
+/* ── Ken Burns: simula câmera em movimento ── */
+@keyframes kenBurns {
+  0%   { transform: scale(1.08) translate(0px, 0px); }
+  25%  { transform: scale(1.12) translate(-12px, -6px); }
+  50%  { transform: scale(1.10) translate(-6px, -14px); }
+  75%  { transform: scale(1.13) translate(8px, -8px); }
+  100% { transform: scale(1.08) translate(0px, 0px); }
+}
+
+.ken-burns {
+  animation: kenBurns 24s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* ── Glassmorphism card ── */
+.glass-card {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: 0 8px 32px rgba(15,139,141,0.08);
+}
+
+/* ── Input styling ── */
+.input-dark {
+  background: var(--bg-light);
+  border: 1px solid var(--border);
+  color: var(--text-dark);
+  transition: border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+}
+
+.input-dark::placeholder {
+  color: var(--text-muted);
+}
+
+.input-dark:focus {
+  outline: none;
+  border-color: var(--teal);
+  background: var(--white);
+  box-shadow: 0 0 0 3px rgba(15,139,141,0.1);
+}
+
+/* ── Button pulse animation ── */
+@keyframes buttonPulse {
+  0%, 100% { box-shadow: 0 8px 24px rgba(15,139,141,0.25); }
+  50% { box-shadow: 0 8px 32px rgba(15,139,141,0.35); }
+}
+
+.btn-cta:hover {
+  animation: buttonPulse 1.5s ease-in-out infinite;
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-light); }
+::-webkit-scrollbar-thumb { background: var(--teal-light); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--teal); }

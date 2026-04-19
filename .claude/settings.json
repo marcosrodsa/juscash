@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -s http://localhost:3000/auth/login)",
+      "Bash(curl -I http://localhost:3000/auth/login)",
+      "Read(//c/Users/marco/AppData/Local/Temp/claude/c--Users-marco-OneDrive-Documents-GitHub-juscash/e1097e74-e0c7-4c11-a8ee-5f55a3442874/tasks/**)",
+      "Bash(rm -rf .next node_modules/.cache .turbo)"
+    ]
+  }
+}

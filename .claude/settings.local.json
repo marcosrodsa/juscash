@@ -1,0 +1,31 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx skills *)",
+      "WebFetch(domain:www.linkedin.com)",
+      "WebFetch(domain:www.facebook.com)",
+      "WebFetch(domain:adstransparency.google.com)",
+      "Bash(npm run *)",
+      "Bash(npm install *)",
+      "Bash(powershell -Command 'C:\\\\Python313\\\\python.exe -c \" *)",
+      "Bash(powershell -Command \"C:\\\\Python313\\\\python.exe 'c:\\\\Users\\\\marco\\\\OneDrive\\\\Documents\\\\GitHub\\\\juscash\\\\docs\\\\read_excel.py'\")",
+      "Bash(powershell -Command \"C:\\\\Python313\\\\python.exe 'c:\\\\Users\\\\marco\\\\OneDrive\\\\Documents\\\\GitHub\\\\juscash\\\\docs\\\\read_excel.py' | Out-File -Encoding utf8 'c:\\\\Users\\\\marco\\\\OneDrive\\\\Documents\\\\GitHub\\\\juscash\\\\docs\\\\campanhas_real.json'\")",
+      "Bash(powershell -Command \"C:\\\\Python313\\\\python.exe 'c:\\\\Users\\\\marco\\\\OneDrive\\\\Documents\\\\GitHub\\\\juscash\\\\docs\\\\read_excel.py' | Out-File -Encoding utf8 'c:\\\\Users\\\\marco\\\\OneDrive\\\\Documents\\\\GitHub\\\\juscash\\\\docs\\\\embed_data.txt'\")",
+      "Bash(C:Python313python.exe -c ' *)",
+      "Bash(python -c ' *)",
+      "Bash(pkill -f \"next dev\")",
+      "Bash(pkill -9 node)",
+      "Bash(npx tsc *)",
+      "Bash(curl -s http://localhost:3000/dashboard)",
+      "Bash(tee /tmp/dev2.log)",
+      "Bash(netstat -tlnp)",
+      "Bash(curl -s http://localhost:3002/dashboard)",
+      "Bash(kill -9 827 895)",
+      "Bash(curl http://localhost:3000/dashboard)",
+      "Bash(npx next *)"
+    ],
+    "additionalDirectories": [
+      "\\tmp"
+    ]
+  }
+}
